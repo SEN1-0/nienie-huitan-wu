@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>捏捏回弹屋 · 脆皮捏碎制作台</title>
+<title>捏捏回弹屋 · 中心特写捏碎</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#1a1026;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -61,10 +61,14 @@ input[type=color]{width:46px;height:38px;border:2px solid rgba(255,255,255,.35);
 .badge.mine{background:rgba(255,215,110,.3);color:#ffe9a8}
 .empty{text-align:center;color:#cbb8ec;padding:34px 10px;line-height:1.8;font-size:15px}
 /* 捏测试页 */
-#playInfo{position:absolute;top:calc(env(safe-area-inset-top,0px) + 2.4vh);left:5vw;right:19vw;z-index:6;text-align:left;pointer-events:none}
+#playInfo{position:absolute;top:calc(env(safe-area-inset-top,0px) + 1.6vh);left:0;right:0;z-index:6;text-align:center;pointer-events:none}
+#playMeta{display:none}
 #playName{font-size:clamp(21px,6vw,28px);font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.6)}
 #playMeta{font-size:12.5px;color:#e9dcff;line-height:1.6;text-shadow:0 2px 8px rgba(0,0,0,.7)}
-#playBar{position:absolute;left:0;right:18vw;bottom:calc(env(safe-area-inset-bottom,0px) + 20.5vh);z-index:7;display:flex;flex-direction:column;align-items:center;gap:9px;padding:0 4vw}
+#playBar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 2.2vh);z-index:7;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 4vw;pointer-events:none}
+#playBar .btn,#playBar .rateBox{pointer-events:auto}
+#hint{background:rgba(20,8,36,.55);backdrop-filter:blur(6px);border-radius:999px;padding:7px 16px}
+.rateBox{transition:all .3s}.rateBox.collapsed{display:none}
 .rateBox{background:rgba(38,20,66,.92);border:2px solid rgba(255,199,227,.4);border-radius:20px;padding:10px 14px;width:min(76vw,340px)}
 .stars{display:flex;gap:4px;justify-content:center}
 .star{font-size:27px;background:none;border:none;cursor:pointer;color:rgba(255,255,255,.28);padding:0 2px;line-height:1;font-family:inherit}
@@ -165,7 +169,12 @@ input[type=color]{width:46px;height:38px;border:2px solid rgba(255,255,255,.35);
 <div id="playInfo" class="hidden"><div id="playName"></div><div id="playMeta"></div></div>
 <div id="playBar" class="hidden">
   <div id="hint">按住捏扁它，松手看它慢慢弹回来</div>
-  <div class="rateBox">
+  <div class="row" id="playMini">
+    <button class="btn ghost small" id="playBackBtn2">← 返回</button>
+    <button class="btn pink small hidden" id="rewaxBtn2">✨ 再捏一颗</button>
+    <button class="btn ghost small" id="rateToggleBtn">⭐ 评分点赞</button>
+  </div>
+  <div class="rateBox collapsed" id="rateBox">
     <div style="text-align:center;font-weight:900;font-size:14px;color:#ffc7e3">捏完打个分：爽不爽？</div>
     <div class="stars" id="stars"></div>
     <div class="sliderRow" style="margin:2px 0"><label style="width:56px">爽度</label>
@@ -269,7 +278,7 @@ let current=null;        // 正在捏的作品（play）或 draft 预览
 let playFrom="plaza";
 let sortMode="shuang";
 let myStars=0;
-let waxBroken=false,crackLines=[],shards=[],crackStage=0,shellStress=0,crushStreak=0,lastCreakAt=0;
+let waxBroken=false,crackLines=[],shards=[],crackStage=0,shellStress=0,crushStreak=0,lastCreakAt=0,crackOx=0,crackOy=0;
 function activeWork(){return screen==="maker"?draft:(current||PRESETS[0]);}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2300);}
 
@@ -277,8 +286,8 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show")
 const N=56;let cx=0,cy=0,R=120,pts=[],vel=[];
 function layout(){
   if(screen==="maker"){cx=W*0.41;cy=H*0.195;R=Math.min(W,H)*0.145;}
-  else if(screen==="play"){cx=W*0.46;cy=H*0.265;R=Math.min(W,H)*0.205;}
-  else{cx=W/2;cy=H*0.285;R=Math.min(W,H)*0.165;}
+  else if(screen==="play"){cx=W/2;cy=H*0.44;R=Math.min(W*0.40,H*0.30);} // v5中心特写: 直径80%宽
+  else{cx=W/2;cy=H*0.40;R=Math.min(W*0.36,H*0.26);} // 主页也中心大捏
 }
 function restRadius(a,kind){
   let m=1;
@@ -422,11 +431,11 @@ function genShards(){
       const ca=(a0+a1)/2, cr=(rIn+rOut)/2;
       shards.push({poly,cx:Math.cos(ca)*cr,cy:Math.sin(ca)*cr,state:"attached",
         x:0,y:0,vx:0,vy:0,rot:0,vr:0,scale:layer.shard,shade:0.9+Math.random()*0.22,
-        crumb:0,seed:Math.random()});
+        crumb:0,seed:Math.random(),sz:0.55+Math.random()*1.15});
     }
   }
 }
-function trayY(){return cy+R*1.28;}
+function trayY(){return Math.min(H*0.86,cy+R*1.22);}
 function crackThreshold(w){
   const ratio=WAXRATIOS[w.wax||"7:3"],layer=WAXLAYERS[w.layers||2]||WAXLAYERS[2];
   return ratio.crackAt*layer.thick;
@@ -453,7 +462,7 @@ function breakWax(x,y){
   });
   crackLines=[];
   floaters.push({x:cx,y:cy-R*0.55,txt:"咔嚓！捏碎了"+(crushStreak>1?" ×"+crushStreak+"连碎":""),life:1.25,big:true});
-  $("rewaxBtn").classList.remove("hidden");$("makerRewaxBtn").classList.remove("hidden");$("homeRewaxBtn").classList.remove("hidden");
+  $("rewaxBtn").classList.remove("hidden");$("rewaxBtn2").classList.remove("hidden");/*碎后不自动展开评分, 不遮碎堆*/$("makerRewaxBtn").classList.remove("hidden");$("homeRewaxBtn").classList.remove("hidden");
   if(screen==="play")$("hint").textContent="碎了！揉揉内芯，点托盘碎片还能碾成蜡渣";
   if(screen==="home"){updateHomeStat();setTimeout(()=>{if(screen==="home")rewax(true);},5200);}
   toast("咔嚓捏碎！真实脆皮次抛——点「再捏一颗」重新裹蜡");
@@ -470,8 +479,8 @@ function stepShards(dt){
         if(save.sound&&AC&&Math.random()<0.4)grain(0.02,2600+Math.random()*1800,0.035,"highpass");}
       else{sh.state="pile";sh.vy=0;sh.vx=0;sh.vr=0;}
     }
-    if(sh.x<cx-R*1.22){sh.x=cx-R*1.22;sh.vx*=-0.4;}
-    if(sh.x>cx+R*1.22){sh.x=cx+R*1.22;sh.vx*=-0.4;}
+    if(sh.x<cx-R*0.95){sh.x=cx-R*0.95;sh.vx*=-0.4;}
+    if(sh.x>cx+R*0.95){sh.x=cx+R*0.95;sh.vx*=-0.4;}
   });
 }
 function crushPileAt(x,y){
@@ -567,6 +576,12 @@ function stepPhysics(dt){
      if(ps.length&&pressDepth>th*0.34){
        shellStress=Math.min(1.15,shellStress+dt*Math.min(1,pressDepth/th)*0.98);
        crackStage=Math.max(crackStage,Math.min(0.96,shellStress));
+       crackOx=ps[0].x;crackOy=ps[0].y;
+       if(crackLines.length<26&&Math.random()<crackStage*0.9){ // 裂纹从指尖放射蔓延
+         const a=Math.random()*6.283,len=R*(0.25+crackStage*0.75)*(0.5+Math.random()*0.7);
+         const seg=[];let lx=crackOx,ly=crackOy;
+         for(let k=0;k<4;k++){lx+=Math.cos(a+(Math.random()-0.5)*0.7)*len/4;ly+=Math.sin(a+(Math.random()-0.5)*0.7)*len/4;seg.push([lx,ly]);}
+         crackLines.push({x:crackOx,y:crackOy,seg,life:1});}
        if(crackStage>0.18&&performance.now()-lastCreakAt>340-crackStage*190){
          lastCreakAt=performance.now();creakSound(crackStage);
          if(crackStage>0.55)vibrate(6);}
@@ -720,13 +735,21 @@ function drawShell(w,sq){
     shardPath(ctx,sh,ox,oy,gap*(sh.scale>1?1:1),sh.seed*crackStage*0.14);
     const base=shade(w.c1,sh.shade);
     ctx.fillStyle=waxBroken?"rgba(255,244,214,.55)":base;
-    ctx.globalAlpha=waxBroken?0.75:0.16+crackStage*0.78;ctx.fill();ctx.globalAlpha=1;
-    ctx.strokeStyle="rgba(120,80,50,"+(crackStage*0.9)+")";
+    const dOrg=crackLines.length?Math.hypot(ox-crackOx,oy-crackOy)/(R*1.15):1;
+    ctx.globalAlpha=waxBroken?0.5:Math.max(0.05,(0.10+crackStage*0.85)*(1.15-dOrg));ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle="rgba(120,80,50,"+(crackStage*0.9*Math.max(0,1.15-(crackLines.length?Math.hypot(ox-crackOx,oy-crackOy)/(R*1.15):1)))+")";
     ctx.lineWidth=crackStage*2.6;if(crackStage>0.04)ctx.stroke();
     ctx.fillStyle="rgba(255,255,255,.28)";
     ctx.beginPath();ctx.ellipse(ox-R*0.03,oy-R*0.04,R*0.07,R*0.03,-0.6,0,6.29);ctx.fill();
   });
   ctx.restore();
+  if(!waxBroken&&crackLines.length){ctx.save();blobPath(ctx,pts);ctx.clip();
+    crackLines.forEach(cl=>{ctx.strokeStyle="rgba(90,55,35,"+(0.35+crackStage*0.6)+")";
+      ctx.lineWidth=1+crackStage*2.2;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(cl.x,cl.y);
+      cl.seg.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke();
+      ctx.strokeStyle="rgba(255,255,255,"+(crackStage*0.5)+")";ctx.lineWidth=0.8;
+      ctx.beginPath();ctx.moveTo(cl.x+1.5,cl.y+1.5);cl.seg.forEach(([x,y])=>ctx.lineTo(x+1.5,y+1.5));ctx.stroke();});
+    ctx.restore();}
   if(!waxBroken&&crackStage>0.35){ // 应力白化: 碎前蜡面泛白
     ctx.save();blobPath(ctx,pts);ctx.clip();
     ctx.fillStyle="rgba(255,255,255,"+((crackStage-0.35)*0.30)+")";
@@ -742,9 +765,9 @@ function drawPile(w){
   if(waxBroken)ctx.fillText("碎蜡托盘 · 点一点碾成蜡渣",cx,floor+R*0.34);
   shards.forEach(sh=>{
     if(sh.state!=="flying"&&sh.state!=="pile")return;
-    shardPath(ctx,sh,sh.x,sh.y,sh.scale,sh.rot);
-    ctx.fillStyle=shade(w.c2,0.92+sh.shade*0.18);ctx.fill();
-    ctx.strokeStyle="rgba(140,95,55,.55)";ctx.lineWidth=1.2;ctx.stroke();
+    shardPath(ctx,sh,sh.x,sh.y,sh.scale*(sh.sz||1),sh.rot);
+    ctx.fillStyle=shade(w.c1,0.94+sh.shade*0.14);ctx.fill();
+    ctx.strokeStyle="rgba(160,120,80,.4)";ctx.lineWidth=1;ctx.stroke();
     ctx.fillStyle="rgba(255,255,255,.35)";
     ctx.beginPath();ctx.ellipse(sh.x-R*0.03,sh.y-R*0.03,R*0.05*sh.scale,R*0.02,-0.6,0,6.29);ctx.fill();
   });
@@ -775,9 +798,18 @@ function drawBody(now){
     ctx.fillStyle="rgba(255,255,255,.10)";
     ctx.beginPath();ctx.ellipse(cx-R*0.35,cy-R*0.45+sq*R*0.25,R*0.42,R*0.22,-0.6,0,6.29);ctx.fill();
   }else if(w.surface==="wax"&&!waxBroken){ // 蜡壳：哑光蜡层+蜡光
-    ctx.fillStyle="rgba(255,246,220,.34)";ctx.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3);
+    ctx.fillStyle="rgba(255,246,220,.30)";ctx.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3);
+    for(let i=0;i<160;i++){const a=(i*137.5)%6.283,rr=Math.sqrt(((i*47)%100)/100)*R*0.97;
+      ctx.fillStyle=i%4?"rgba(255,255,255,.08)":"rgba(160,110,60,.07)";
+      ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*rr*(1+sq*0.3),cy+Math.sin(a)*rr*(1-sq*0.4)+sq*R*0.26,1.5,0.8,a,0,6.29);ctx.fill();} // 蜡面颗粒纹理
     ctx.fillStyle="rgba(255,255,255,.4)";
     ctx.beginPath();ctx.ellipse(cx-R*0.4,cy-R*0.52+sq*R*0.25,R*0.26,R*0.11,-0.6,0,6.29);ctx.fill();
+  }else if(w.surface==="wax"&&waxBroken){ // 内芯湿润爆浆光泽
+    const wg=ctx.createRadialGradient(cx-R*0.3,cy-R*0.35+sq*R*0.3,R*0.1,cx,cy,R*1.2);
+    wg.addColorStop(0,"rgba(255,255,255,.55)");wg.addColorStop(0.5,"rgba(255,255,255,.12)");wg.addColorStop(1,"rgba(120,70,90,.18)");
+    ctx.fillStyle=wg;ctx.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3);
+    ctx.fillStyle="rgba(255,255,255,.65)";
+    ctx.beginPath();ctx.ellipse(cx-R*0.36,cy-R*0.44+sq*R*0.4,R*0.24,R*0.10,-0.6,0,6.29);ctx.fill();
   }else{ // 光面/果冻：强高光
     ctx.fillStyle="rgba(255,255,255,.55)";
     ctx.beginPath();ctx.ellipse(cx-R*0.38*(1+sq*0.3),cy-R*0.48+sq*R*0.42,R*0.3*(1+sq*0.5),R*0.15*(1-sq*0.35),-0.6,0,6.29);ctx.fill();
@@ -830,7 +862,7 @@ function drawBody(now){
   if(w.pack!=="bare"){
     let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
     pts.forEach(q=>{mnx=Math.min(mnx,q.x);mxx=Math.max(mxx,q.x);mny=Math.min(mny,q.y);mxy=Math.max(mxy,q.y);});
-    const pad=R*0.30,bx=mnx-pad,by=mny-pad*0.9,bw=(mxx-mnx)+pad*2,bh=(mxy-mny)+pad*1.9;
+    const pad=screen==="play"?R*0.10:R*0.30,bx=mnx-pad,by=mny-pad*0.9,bw=(mxx-mnx)+pad*2,bh=(mxy-mny)+pad*1.9;
     ctx.save();
     ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2.5;
     ctx.fillStyle=w.pack==="bag"?"rgba(255,255,255,.07)":"rgba(255,255,255,.13)";
@@ -838,7 +870,7 @@ function drawBody(now){
     ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=5;
     ctx.beginPath();ctx.moveTo(bx+R*0.25,by+bh-R*0.3);ctx.lineTo(bx+bw*0.42,by+R*0.25);ctx.stroke();
     ctx.fillStyle="rgba(255,255,255,.75)";ctx.font="700 "+Math.max(10,R*0.11)+"px 'PingFang SC',sans-serif";ctx.textAlign="center";
-    ctx.fillText(w.pack==="bag"?"手感袋 · 隔袋玩":"保鲜膜封层",cx,by+R*0.3);
+    if(screen!=="play")ctx.fillText(w.pack==="bag"?"手感袋 · 隔袋玩":"保鲜膜封层",cx,by+R*0.3);
     if(sq>0.25){ctx.strokeStyle="rgba(255,255,255,.30)";ctx.lineWidth=1.6; // 袋体受压褶皱
       for(let i=0;i<6;i++){const wx2=bx+bw*(0.12+i*0.15);
         ctx.beginPath();ctx.moveTo(wx2,by+bh*0.15);
@@ -865,6 +897,15 @@ function drawBody(now){
 }
 function draw(now){
   ctx.clearRect(0,0,W,H);
+  if(screen==="play"){ // v5沉浸特写: 柔光桌面+虚化托盘
+    const bg=ctx.createRadialGradient(W/2,H*0.42,10,W/2,H*0.42,Math.max(W,H)*0.75);
+    bg.addColorStop(0,"rgba(255,214,190,.28)");bg.addColorStop(0.55,"rgba(120,70,140,.16)");bg.addColorStop(1,"rgba(10,4,24,.55)");
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.globalAlpha=0.5;ctx.fillStyle="rgba(255,240,225,.16)";
+    ctx.beginPath();ctx.ellipse(W/2,H*0.88,W*0.62,H*0.13,0,0,6.29);ctx.fill();
+    ctx.globalAlpha=0.35;ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(W/2,H*0.88,W*0.62,H*0.13,0,0,6.29);ctx.stroke();ctx.restore();
+  }
   bgDots.forEach(d=>{ctx.globalAlpha=0.25+0.55*Math.abs(Math.sin(now/1400+d.p));
     ctx.fillStyle="#ffe3f1";ctx.beginPath();ctx.arc(d.x*W,d.y*H,d.r,0,6.29);ctx.fill();});
   ctx.globalAlpha=1;
@@ -1060,7 +1101,7 @@ function openPlay(w,from){
   const mine=save.rated[w.id];
   myStars=mine?mine.stars:0;
   $("shuangRange").value=mine?mine.shuang:80;$("shuangOut").textContent=$("shuangRange").value;
-  showScreen("play");refreshPlayInfo();buildStars();
+  showScreen("play");$("rateBox").classList.add("collapsed");$("rewaxBtn2").classList.add("hidden");refreshPlayInfo();buildStars();
   $("hint").textContent=w.surface==="wax"?"按住用力捏——听裂纹蔓延，咔嚓捏碎它！":"按住捏扁它，松手看它慢慢弹回来";
 }
 function refreshPlayInfo(){
@@ -1103,12 +1144,15 @@ $("rateBtn").onclick=()=>{
 };
 function rewax(silent){
   waxBroken=false;crackLines=[];crackStage=0;shellStress=0;shards=[];genShards();
-  $("rewaxBtn").classList.add("hidden");$("makerRewaxBtn").classList.add("hidden");$("homeRewaxBtn").classList.add("hidden");
+  $("rewaxBtn").classList.add("hidden");$("rewaxBtn2").classList.add("hidden");$("makerRewaxBtn").classList.add("hidden");$("homeRewaxBtn").classList.add("hidden");
   if(screen==="play")$("hint").textContent="新的一颗裹好蜡了——用力捏碎它！";
   if(!silent){toast("再捏一颗！新蜡壳裹好了");burst(cx,cy,24,true);vibrate(14);}
   popSound(current||draft,0.5);}
 $("rewaxBtn").onclick=()=>rewax();$("makerRewaxBtn").onclick=()=>rewax();$("homeRewaxBtn").onclick=()=>rewax();
 $("playBackBtn").onclick=()=>showScreen(playFrom==="maker"?"maker":playFrom);
+$("playBackBtn2").onclick=()=>showScreen(playFrom==="maker"?"maker":playFrom);
+$("rewaxBtn2").onclick=()=>rewax();
+$("rateToggleBtn").onclick=()=>$("rateBox").classList.toggle("collapsed");
 
 /* ---------- 分享码 ---------- */
 function encodeWork(w){

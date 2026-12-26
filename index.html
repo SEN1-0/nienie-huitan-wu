@@ -204,12 +204,15 @@ addEventListener("resize",resize);
 /* ============ 真实工艺参数（Keenable调研：36氪/浙江新闻/CBNData等）
    内芯：PU慢回弹、食品级AB硅胶、TPR麦芽糖/凡士林凝胶、超轻黏土、普通海绵
    表面：植绒粉感、光面、大豆蜡+白蜂蜡脆皮蜡壳、果冻蜡；包装：手感袋隔袋玩 ============ */
+/* v3 真实材料参数（调研: PU慢回弹5-10s恢复/先快后长尾; TPR凝胶留痕慢沉降; 硅胶Q弹快恢复;
+   GitHub工具评估: Verly.js/verlet-js(MIT)仅粒子约束无黏弹性, PressureSoftBody依赖p5许可未明,
+   three.js/WebGPU软体体积过大 -> 融合压力模型(面积守恒)+形状匹配思想自研轻量黏弹性) */
 const CORES={
- pu:   {name:"PU慢回弹海绵",desc:"深陷慢回弹 · 奶油感",sink:1.15,k:46,damp:9.5,reb:0.35,sound:"pu",vib:10},
- silicone:{name:"食品级AB硅胶",desc:"Q弹湿软 · 手作主流",sink:0.95,k:95,damp:7.5,reb:0.65,sound:"silicone",vib:14},
- maltose:{name:"TPR麦芽糖凝胶",desc:"爆浆湿软 · 黏糯拉丝",sink:1.25,k:34,damp:11,reb:0.22,sound:"maltose",vib:8},
- clay: {name:"超轻黏土内芯",desc:"易塑形 · 配脆皮蜡壳",sink:0.62,k:130,damp:12,reb:0.45,sound:"clay",vib:12},
- sponge:{name:"普通海绵",desc:"轻飘快回弹 · 0.2秒弹回",sink:0.85,k:170,damp:6,reb:1.0,sound:"sponge",vib:6}
+ pu:   {name:"PU慢回弹海绵",desc:"深陷慢回弹 · 5秒慢慢涨回",sink:1.18,reb:0.35,sound:"pu",vib:10,tau:1.9,zeta:1.35,attack:2.6,creep:0.25,wet:0.15,crinkle:0.8,stick:0.1},
+ silicone:{name:"食品级AB硅胶",desc:"Q弹湿软 · 手作主流",sink:0.95,reb:0.65,sound:"silicone",vib:14,tau:0.34,zeta:0.32,attack:9,creep:0.02,wet:0.55,crinkle:0.25,stick:0.35},
+ maltose:{name:"TPR麦芽糖凝胶",desc:"爆浆湿软 · 黏糯拉丝留痕",sink:1.28,reb:0.22,sound:"maltose",vib:8,tau:2.6,zeta:1.6,attack:1.9,creep:0.55,wet:0.95,crinkle:0.1,stick:0.95},
+ clay: {name:"超轻黏土内芯",desc:"易塑形 · 配脆皮蜡壳",sink:0.66,reb:0.45,sound:"clay",vib:12,tau:0.9,zeta:1.05,attack:5,creep:0.7,wet:0.2,crinkle:0.45,stick:0.2},
+ sponge:{name:"普通海绵",desc:"轻飘快回弹 · 立刻弹回",sink:0.88,reb:1.0,sound:"sponge",vib:6,tau:0.13,zeta:0.22,attack:14,creep:0.0,wet:0.05,crinkle:1.0,stick:0.05}
 };
 const SURFACES={
  flock:{name:"植绒粉感",desc:"雾面绒感 · 不粘手"},
@@ -265,7 +268,7 @@ function activeWork(){return screen==="maker"?draft:(current||PRESETS[0]);}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2300);}
 
 /* ---------- 软体 ---------- */
-const N=28;let cx=0,cy=0,R=120,pts=[],vel=[];
+const N=56;let cx=0,cy=0,R=120,pts=[],vel=[];
 function layout(){
   if(screen==="maker"){cx=W*0.41;cy=H*0.195;R=Math.min(W,H)*0.145;}
   else if(screen==="play"){cx=W*0.46;cy=H*0.335;R=Math.min(W,H)*0.245;}
@@ -283,8 +286,12 @@ function restRadius(a,kind){
 }
 function resetBody(){pts=[];vel=[];const k=activeWork().shape;
   for(let i=0;i<N;i++){const a=i/N*Math.PI*2,r=restRadius(a,k);pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r});vel.push({x:0,y:0});}
-  squash=0;squashV=0;pressDepth=0;wobble=0;wobbleV=0;}
+  squash=0;squashV=0;pressDepth=0;wobble=0;wobbleV=0;dents=[];strands=[];}
 let squash=0,squashV=0,pressDepth=0,wobble=0,wobbleV=0,shake=0,OX=0,OY=0,deepFxAt=0;
+let dents=[];            // 持久凹痕: 松手后按材料黏弹性先快后长尾恢复(视频爽点:留痕慢慢涨回)
+let strands=[];          // 麦芽糖拉丝
+let prevDepth=0,depthVel=0,lastVibAt=0,audioLevel=0;
+let axisX=0,axisY=1; // 压缩轴: 顶部按=竖直, 侧面按=水平, 双指捏=捏合方向
 const pointers=new Map();
 let particles=[],floaters=[],rings=[];
 let bgDots=[];for(let i=0;i<70;i++)bgDots.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.4,p:Math.random()*6.28});
@@ -303,42 +310,71 @@ function noiseBurst(dur,fFrom,fTo,gain,type){
   const g=AC.createGain();g.gain.value=gain;
   src.connect(f).connect(g).connect(AC.destination);src.start();
 }
-function tone(type,f0,f1,dur,gain,lp){
-  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
-  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(50,f1),t+dur);
-  f.type="lowpass";f.frequency.value=lp||1200;
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+0.03);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.04);
-  o.connect(f).connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+0.06);
+/* v3 ASMR连续音引擎: 无电子音。噪声颗粒率随手移动/深度变化率, 静止按住近乎无声(真实泡沫如此);
+   两层: 细沙沙(crinkle 1.1-3kHz) + 湿润挤压(wet低通噪声), 材料决定配比; 手感袋加塑料沙沙 */
+let noiseBuf=null,crinkleGain=null,wetGain=null,crinkleFilter=null,wetFilter=null,grainAcc=0;
+function ensureNoise(){
+  if(!AC||noiseBuf)return;
+  const len=AC.sampleRate*2;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
+  const d=noiseBuf.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){const wht=Math.random()*2-1;last=(last+0.02*wht)/1.02;d[i]=last*3.2;} // 粉红化
+  const mk=(type,freq,q)=>{const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+    const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+    const g=AC.createGain();g.gain.value=0;src.connect(f).connect(g).connect(AC.destination);src.start();
+    return{f,g};};
+  const a=mk("bandpass",1900,0.7);crinkleFilter=a.f;crinkleGain=a.g;
+  const b=mk("lowpass",420,0.6);wetFilter=b.f;wetGain=b.g;
 }
-function squishSound(w,depth){
-  if(!save.sound||!audio())return;
-  const flock=w.surface==="flock"?0.55:1; // 植绒闷音
-  const kind=CORES[w.core].sound;
-  if(kind==="pu"){tone("sine",300-depth*130,90,0.34,0.26*flock,600);noiseBurst(0.22,700,240,0.05*flock);}
-  else if(kind==="silicone"){tone("sine",520-depth*240,180,0.18,0.28*flock,1000);noiseBurst(0.12,1500,450,0.10*flock);}
-  else if(kind==="maltose"){tone("sine",210-depth*80,70,0.42,0.30*flock,500);noiseBurst(0.3,500,160,0.13*flock);}
-  else if(kind==="clay"){tone("triangle",260-depth*90,110,0.2,0.22*flock,700);noiseBurst(0.1,900,350,0.07*flock);}
-  else{tone("sine",640-depth*260,300,0.12,0.2*flock,1400);noiseBurst(0.07,2000,800,0.06*flock);}
-  if(w.pack==="bag")noiseBurst(0.09,3200,1800,0.055,"highpass"); // 手感袋沙沙声
-  if(w.pack==="film")noiseBurst(0.06,4200,2600,0.04,"highpass");
+function grain(dur,freq,gain,type){ // 单个沙沙/脆响颗粒
+  if(!AC||!noiseBuf)return;
+  const src=AC.createBufferSource();src.buffer=noiseBuf;
+  src.playbackRate.value=0.8+Math.random()*0.7;
+  const f=AC.createBiquadFilter();f.type=type||"bandpass";f.frequency.value=freq;f.Q.value=1.4;
+  const g=AC.createGain(),t=AC.currentTime;
+  g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f).connect(g).connect(AC.destination);
+  src.start(t,Math.random()*1.5);src.stop(t+dur+0.02);
 }
-function crackSound(){
-  if(!save.sound||!audio())return;
-  for(let i=0;i<7;i++)setTimeout(()=>{if(AC)noiseBurst(0.05,2600+Math.random()*1800,900,0.16,"highpass");},i*36+Math.random()*24);
-  tone("triangle",1400,500,0.1,0.10,3000);
+function updateAudio(dt,moveSpeed){
+  if(!save.sound||!AC)return;ensureNoise();
+  const w=activeWork(),core=CORES[w.core];
+  const flock=w.surface==="flock"?0.5:1;
+  const activity=Math.min(1,Math.abs(depthVel)*1.6+moveSpeed/900); // 手动才有声
+  const press=pressDepth;
+  const crinkleT=activity*press*0.16*core.crinkle*flock*(w.pack==="bag"?1.7:w.pack==="film"?1.3:1);
+  const wetT=activity*press*0.30*core.wet*flock;
+  const t=AC.currentTime;
+  crinkleGain.gain.setTargetAtTime(crinkleT,t,0.03);
+  wetGain.gain.setTargetAtTime(wetT,t,0.05);
+  crinkleFilter.frequency.setTargetAtTime(1300+press*1400+activity*600,t,0.05);
+  wetFilter.frequency.setTargetAtTime(260+press*520,t,0.06);
+  audioLevel=activity*press;
+  // 颗粒: 移动越快越密(真实crinkle), 湿润材料偶发湿响
+  grainAcc+=dt*(activity*press*(core.crinkle*46+ (w.pack!=="bare"?26:0)));
+  while(grainAcc>1){grainAcc-=1;
+    grain(0.012+Math.random()*0.02,1500+Math.random()*2200,0.028*flock*(0.5+press));}
+  if(core.wet>0.4&&activity>0.25&&press>0.3&&Math.random()<dt*7)
+    grain(0.05+Math.random()*0.05,300+Math.random()*420,0.06*core.wet,"lowpass");
 }
-function popSound(w,depth){
-  if(!save.sound||!audio())return;
-  const slow=1-CORES[w.core].reb*0.5;
-  tone("sine",230+depth*260,720+depth*420,0.13*slow+0.05,0.2,w.surface==="flock"?700:1400);
+function squishSound(w,depth){/* v3由连续引擎发声, 不再触发电子音 */}
+function crackSound(){ // 脆皮: 高频干净咔嚓, 颗粒由密到疏衰减
+  if(!save.sound||!audio())return;ensureNoise();
+  for(let i=0;i<26;i++){const at=i*i*1.1+Math.random()*30;
+    setTimeout(()=>grain(0.014+Math.random()*0.03,2400+Math.random()*3000,0.14*(1-i/30),"highpass"),at);}
+  grain(0.09,900,0.10,"bandpass");
+}
+function popSound(w,depth){ // 松手: 轻微空气回吸+粘连分离, 非电子pop
+  if(!save.sound||!audio())return;ensureNoise();
+  const core=CORES[w.core];
+  grain(0.07+core.tau*0.02,500+depth*500,0.05+depth*0.05,"bandpass");
+  if(core.stick>0.5)for(let i=0;i<5;i++)setTimeout(()=>grain(0.04,380+Math.random()*300,0.045,"lowpass"),i*46);
 }
 function jingle(notes){if(!save.sound||!audio())return;notes.forEach((fr,i)=>{const t=AC.currentTime+i*0.11;
   const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=fr;
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.17,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.34);
   o.connect(g).connect(AC.destination);o.start(t);o.stop(t+0.36);});}
 const CHORDS=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,294]];let chordI=0;
-function bgmStep(){if(!save.sound||(screen!=="play"&&screen!=="maker")||!audio())return;
+function bgmStep(){return; // v3 ASMR: 不放电子BGM衬底, 只听捏压声
   CHORDS[chordI%4].forEach(fr=>{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
     o.type="sine";o.frequency.value=fr;g.gain.setValueAtTime(0.0001,t);
     g.gain.exponentialRampToValueAtTime(0.024,t+0.5);g.gain.exponentialRampToValueAtTime(0.0001,t+2.3);
@@ -370,10 +406,8 @@ function registerSqueeze(depth,x,y,rawDepth){
   const w=activeWork(),now=performance.now();
   combo=(now-lastSqueezeAt<1600)?combo+1:1;lastSqueezeAt=now;
   sessionSqueeze++;save.totalSqueeze++;persist();if(screen==="home")updateHomeStat();
-  squishSound(w,depth);vibrate(depth>0.75?[16,26,22]:CORES[w.core].vib);
-  burst(x,y,depth>0.75?26:14,depth>0.75,false);
-  rings.push({x,y,r:10,a:0.6});
-  floaters.push({x:x+(Math.random()*40-20),y:y-34,txt:combo>=3?("连捏 ×"+combo):"软乎乎",life:1,big:combo>=8});
+  if(depth>0.8)burst(x,y,8,false);
+  if(combo>=5)floaters.push({x:x+(Math.random()*40-20),y:y-34,txt:"连捏 ×"+combo,life:1,big:combo>=10});
   if(depth>0.82)shake=Math.max(shake,5);
   if(w.surface==="wax"&&!waxBroken&&(rawDepth||depth)>=WAXRATIOS[w.wax||"7:3"].crackAt)breakWax(x,y);
 }
@@ -381,14 +415,22 @@ addEventListener("pointerdown",e=>{
   if(screen!=="play"&&screen!=="maker"&&screen!=="home")return;
   if(e.target.closest&&e.target.closest("button,input,textarea,.rateBox,.scroll,.panel"))return;
   if(screen==="maker"&&e.clientY>H*0.36)return; // 制作台只捏预览区
-  audio();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),counted:false,peak:0,primary:pointers.size===0});
+  audio();ensureNoise();pointers.set(e.pointerId,{_id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,vx:0,vy:0,t:performance.now(),counted:false,peak:0,primary:pointers.size===0});
   
 });
-addEventListener("pointermove",e=>{const pt=pointers.get(e.pointerId);if(pt){pt.x=e.clientX;pt.y=e.clientY;}});
+addEventListener("pointermove",e=>{const pt=pointers.get(e.pointerId);if(pt){
+  pt.vx=pt.vx*0.6+(e.clientX-pt.x)*8;pt.vy=pt.vy*0.6+(e.clientY-pt.y)*8;
+  pt.x=e.clientX;pt.y=e.clientY;}});
 function endPointer(e){
   const pt=pointers.get(e.pointerId);if(!pt)return;pointers.delete(e.pointerId);
+  const relDent=dents.find(dd=>dd.pid===pt._id);if(relDent){relDent.peak=relDent.depth;relDent.age=0;relDent.held=false;}
   if(pt.primary&&!pt.counted&&(pt.peak||0)>0.36)registerSqueeze(Math.min(1.15,pt.peak),pt.x,pt.y,pt.rawPeak||0);
-  if(pressDepth>0.16){popSound(activeWork(),pressDepth);wobbleV+=pressDepth*8*(0.4+CORES[activeWork().core].reb);burst(pt.x,pt.y,9,false);}
+  if(pressDepth>0.14){popSound(activeWork(),pressDepth);
+    const core=CORES[activeWork().core];
+    wobbleV+=pressDepth*(core.zeta<0.6?7:1.6); // Q弹材料才抖, 慢回弹不抖
+    if(core.stick>0.5&&pressDepth>0.3)for(let i=0;i<7;i++)
+      strands.push({x:pt.x+(Math.random()-0.5)*R*0.5,y:pt.y+(Math.random()-0.5)*R*0.3,
+        tx:pt.x+(Math.random()-0.5)*R*0.7,ty:pt.y-R*(0.25+Math.random()*0.4),life:1});}
 }
 addEventListener("pointerup",endPointer);
 addEventListener("pointercancel",endPointer);
@@ -396,41 +438,104 @@ addEventListener("pointercancel",endPointer);
 /* ---------- 物理：材料决定手感 ---------- */
 function stepPhysics(dt){
   const w=activeWork(),core=CORES[w.core];
-  const softF=0.55+w.soft/100*0.85;                 // 软硬度微调
-  const rebF=core.reb*(0.35+w.reb/100*1.15);        // 材料回弹 × 微调
-  let target=0,px=cx,py=cy;
+  const softF=0.55+w.soft/100*0.85;
+  const rebMul=0.45+w.reb/100*1.1;                 // 回弹滑杆缩放材料tau
+  const tau=core.tau/rebMul;
+  let target=0,px=cx,py=cy,moveSpeed=0;
   pointers.forEach(pt=>{
     const d=Math.hypot(pt.x-cx,pt.y-cy);
-    const near=Math.max(0,1-d/(R*1.6));
-    const hold=Math.min(1,(performance.now()-pt.t)/(core.reb<0.4?620:360)); // 慢回弹材料陷得慢而深
-    const depth=near*(0.35+0.65*hold)*core.sink*softF;
+    const near=Math.max(0,Math.min(1,1-(d/R-0.45)/0.85)); // 身体外按压基本不变形
+    const hold=1-Math.exp(-(performance.now()-pt.t)/(core.attack>6?180:520)); // 慢材料陷得慢而深
+    const depth=near*(0.30+0.70*hold)*core.sink*softF;
+    pt.depth=depth;
     if(depth>target){target=depth;px=pt.x;py=pt.y;}
-    pt.peak=Math.max(pt.peak||0,depth);pt.rawPeak=Math.max(pt.rawPeak||0,near*(0.35+0.65*hold));
+    moveSpeed=Math.max(moveSpeed,Math.hypot(pt.vx||0,pt.vy||0));
+    pt.vx*=Math.pow(0.02,dt);pt.vy*=Math.pow(0.02,dt);
+    pt.peak=Math.max(pt.peak||0,depth);pt.rawPeak=Math.max(pt.rawPeak||0,near*(0.3+0.7*hold));
     if(!pt.counted&&pt.primary&&performance.now()-pt.t>820&&pt.peak>0.5){pt.counted=true;registerSqueeze(Math.min(1.15,pt.peak),pt.x,pt.y,pt.rawPeak||0);}
+    // 指尖凹痕: 跟随指尖带材料滞后, 揉捏拖拽涂抹
+    let dent=dents.find(dd=>dd.pid===pt._id)||dents.find(dd=>!dd.held&&Math.hypot(dd.x-pt.x,dd.y-pt.y)<R*0.45);
+    function e_pid(p){return p._id;}
+    if(!dent){dent={pid:pt._id,x:pt.x,y:pt.y,depth:0,peak:0,age:0,held:true};dents.push(dent);}else dent.pid=pt._id;
+    const lag=1-Math.exp(-dt*(core.attack*2.2+7)); // 凹痕紧跟指尖, 材料滞后只留一点
+    dent.x+=(pt.x-dent.x)*lag;dent.y+=(pt.y-dent.y)*lag;
+    dent.depth+=(Math.min(1,depth)-dent.depth)*(1-Math.exp(-dt*core.attack*1.4));
+    dent.peak=Math.max(dent.peak,dent.depth);dent.held=true;dent.age=0;
   });
-  pressDepth+=(target-pressDepth)*Math.min(1,dt*(4+rebF*11));
+  {const ps=[...pointers.values()];
+   let tax=0,tay=1;
+   if(ps.length>=2){tax=ps[1].x-ps[0].x;tay=ps[1].y-ps[0].y;}
+   else if(ps.length===1){tax=ps[0].x-cx;tay=ps[0].y-cy;
+     if(Math.hypot(tax,tay)<R*0.25){tax=0;tay=1;}}
+   const al=Math.hypot(tax,tay)||1;tax/=al;tay/=al;
+   if(tax*axisX+tay*axisY<0){tax=-tax;tay=-tay;}
+   axisX+=(tax-axisX)*Math.min(1,dt*7);axisY+=(tay-axisY)*Math.min(1,dt*7);
+   const nl=Math.hypot(axisX,axisY)||1;axisX/=nl;axisY/=nl;
+   // 脆皮: 压到阈值瞬间碎, 不等松手/计数
+   if(w.surface==="wax"&&!waxBroken&&ps.length&&pressDepth>=WAXRATIOS[w.wax||"7:3"].crackAt*0.76)
+     breakWax(ps[0].x,ps[0].y);}
+  dents.forEach(dent=>{ if(![...pointers.values()].some(pt=>pt._id===dent.pid))dent.held=false; });
+  // 松手凹痕恢复: 双指数 先快后长尾 + 蠕变残留(麦芽糖/黏土留痕久)
+  dents=dents.filter(dent=>{
+    if(dent.held)return true;
+    dent.age+=dt;
+    const fast=Math.exp(-dent.age/(tau*0.30)),slow=Math.exp(-dent.age/(tau*1.15));
+    dent.depth=dent.peak*(0.55*fast+0.45*slow)*(1-core.creep*0.3)+dent.peak*core.creep*0.07*Math.exp(-dent.age/(tau*4));
+    return dent.depth>0.012;
+  });
+  if(dents.length>14)dents.splice(0,dents.length-14);
+  // 全局压扁: 黏弹性二阶系统, zeta决定过冲(Q弹抖/慢回弹无过冲)
+  const drive=pointers.size?Math.min(0.92,target):0;
+  const omegaRel=2.4/Math.max(0.09,tau*0.55);
+  const omega=drive>squash?Math.max(omegaRel,core.attack*1.55):omegaRel; // 下陷快于恢复(真实慢回弹)
+  const zeta=drive>squash?Math.min(core.zeta,0.9):core.zeta;
+  const k=omega*omega,c=2*zeta*omega;
+  squashV+=((drive-squash)*k-squashV*c)*dt;squash+=squashV*dt;
+  squash=Math.max(-0.32,Math.min(1.05,squash));
+  prevDepth=pressDepth;
+  pressDepth=Math.max(0,Math.min(1.1,squash));
+  depthVel=dt>0?(pressDepth-prevDepth)/dt:0;
+  // 拉伸: 拖拽远离中心或双指拉开 -> 沿轴伸长
   let tox=0,toy=0;
-  pointers.forEach(pt=>{if(pt.primary){tox=Math.max(-R*0.35,Math.min(R*0.35,(pt.x-pt.sx)*0.3));toy=Math.max(-R*0.25,Math.min(R*0.25,(pt.y-pt.sy)*0.22));}});
-  OX+=(tox-OX)*Math.min(1,dt*8);OY+=(toy-OY)*Math.min(1,dt*8);
-  if(pressDepth>0.62&&performance.now()-deepFxAt>170){deepFxAt=performance.now();
-    burst(px+(Math.random()*70-35),py-14,3,false);shake=Math.max(shake,1.5);}
-  const k=core.k*(0.5+rebF),c=core.damp*(1.25-rebF*0.55);
-  squashV+=((pressDepth-squash)*k-squashV*c)*dt;squash+=squashV*dt;
-  wobbleV+=(-wobble*(30+rebF*70)-wobbleV*(7-rebF*2.5))*dt;wobble+=wobbleV*dt;
-  const sq=Math.max(-0.38,Math.min(1.0,squash));
-  const wob=Math.sin(performance.now()/90)*Math.min(0.1,Math.abs(wobble)*0.02)*Math.sign(wobble||1);
+  pointers.forEach(pt=>{if(pt.primary){tox=Math.max(-R*0.4,Math.min(R*0.4,(pt.x-pt.sx)*0.32));toy=Math.max(-R*0.28,Math.min(R*0.28,(pt.y-pt.sy)*0.24));}});
+  OX+=(tox-OX)*Math.min(1,dt*(core.stick>0.5?3.2:8));OY+=(toy-OY)*Math.min(1,dt*8);
+  wobbleV+=(-wobble*(26+ (core.zeta<0.6?60:10))-wobbleV*(core.zeta<0.6?3.2:9))*dt;wobble+=wobbleV*dt;
+  if(pressDepth>0.62&&performance.now()-deepFxAt>260){deepFxAt=performance.now();shake=Math.max(shake,1.2);}
+  // 震动随深度连续微震(节流)
+  if(pointers.size&&pressDepth>0.25&&(Math.abs(depthVel)>0.25||moveSpeed>60)&&performance.now()-lastVibAt>130){
+    lastVibAt=performance.now();vibrate(Math.round(4+pressDepth*14));}
+  updateAudio(dt,moveSpeed);
+  // 形变: 体积守恒(压扁->横向鼓出 sx=1/sqrt(sy)) + 局部凹陷 + 鼓包环
+  const sq=Math.max(-0.32,Math.min(1.0,squash));
+  const sPar=1-sq*0.5,sPerp=1/Math.sqrt(Math.max(0.34,sPar)); // 沿压缩轴压扁, 垂直轴体积守恒鼓出
+  const wob=Math.sin(performance.now()/85)*Math.min(0.07,Math.abs(wobble)*0.016)*Math.sign(wobble||1);
+  const stretch=Math.min(0.35,Math.hypot(OX,OY)/R*0.55);
+  const sAng=Math.atan2(OY,OX||0.001);
   for(let i=0;i<N;i++){
     const a=i/N*Math.PI*2,r0=restRadius(a,w.shape);
-    let rx=cx+Math.cos(a)*r0*(1+sq*0.44+wob);
-    let ry=cy+Math.sin(a)*r0*(1-sq*0.48-wob)+sq*R*0.32;
-    pointers.forEach(pt=>{
-      const dx=rx-pt.x,dy=ry-pt.y,d=Math.hypot(dx,dy),infl=R*1.05;
-      if(d<infl&&d>1){const f=(1-d/infl)**2*pressDepth*R*0.55;rx+=dx/d*f;ry+=dy/d*f;}
+    const ox=Math.cos(a)*r0,oy=Math.sin(a)*r0;
+    const par=(ox*axisX+oy*axisY)*sPar,perp=(-ox*axisY+oy*axisX)*sPerp;
+    let rx=cx+(par*axisX-perp*axisY)*(1+wob);
+    let ry=cy+(par*axisY+perp*axisX)*(1-wob)+sq*R*0.30*Math.abs(axisY);
+    if(stretch>0.02){const ca=Math.cos(a-sAng);rx+=Math.cos(sAng)*ca*stretch*r0*0.8;ry+=Math.sin(sAng)*ca*stretch*r0*0.8;}
+    dents.forEach(dent=>{
+      const dx=rx-dent.x,dy=ry-dent.y,d=Math.hypot(dx,dy);
+      const infl=R*0.80,dep=dent.depth;
+      if(d<infl){
+        const g=Math.exp(-(d*d)/(2*(R*0.36)**2));       // 指尖高斯凹陷: 向内推
+        const inw=g*dep*R*0.30;rx+=(dent.x-rx)*g*dep*0.10;ry+=(dent.y-ry)*g*dep*0.10;
+        const nx=(rx-cx),ny=(ry-cy),nl=Math.hypot(nx,ny)||1;
+        rx-=nx/nl*inw;ry-=ny/nl*inw;
+        const ring=Math.exp(-((d-R*0.62)**2)/(2*(R*0.20)**2)); // 凹陷周围鼓包(体积守恒)
+        rx+=nx/nl*ring*dep*R*0.20;ry+=ny/nl*ring*dep*R*0.20;
+      }
     });
     const p=pts[i],v=vel[i];
-    v.x+=((rx-p.x)*160-v.x*13)*dt;v.y+=((ry-p.y)*160-v.y*13)*dt;
-    p.x+=v.x*dt*8;p.y+=v.y*dt*8;
+    const stiff=core.zeta<0.6?210:120,damp=core.zeta<0.6?11:17;
+    v.x+=((rx-p.x)*stiff-v.x*damp)*dt;v.y+=((ry-p.y)*stiff-v.y*damp)*dt;
+    p.x+=v.x*dt*7.2;p.y+=v.y*dt*7.2;
   }
+  strands=strands.filter(st=>{st.life-=dt*1.7;st.ty-=dt*R*0.35;return st.life>0;});
   shake*=Math.pow(0.0018,dt);if(shake<0.05)shake=0;
 }
 
@@ -498,11 +603,13 @@ function drawBody(now){
   ctx.save();
   if(shake)ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);
   ctx.translate(OX,OY);
-  ctx.fillStyle="rgba(0,0,0,.35)";
-  ctx.beginPath();ctx.ellipse(cx,cy+R*1.12,R*(0.78+sq*0.3),R*0.14,0,0,6.29);ctx.fill();
+  const shG=ctx.createRadialGradient(cx,cy+R*1.1,4,cx,cy+R*1.1,R*(0.85+sq*0.45));
+  shG.addColorStop(0,"rgba(0,0,0,.48)");shG.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=shG;ctx.save();ctx.translate(cx,cy+R*1.1);ctx.scale(1,0.17);ctx.translate(-cx,-(cy+R*1.1));
+  ctx.beginPath();ctx.arc(cx,cy+R*1.1,R*(0.85+sq*0.45),0,6.29);ctx.fill();ctx.restore();
   blobPath(ctx,pts);
-  const g=ctx.createRadialGradient(cx-R*0.35,cy-R*0.45,R*0.15,cx,cy,R*1.35);
-  g.addColorStop(0,w.c1);g.addColorStop(1,w.c2);
+  const g=ctx.createRadialGradient(cx-R*0.38,cy-R*0.5+sq*R*0.3,R*0.1,cx,cy+sq*R*0.2,R*1.42);
+  g.addColorStop(0,shade(w.c1,1.06));g.addColorStop(0.45,w.c1);g.addColorStop(0.82,w.c2);g.addColorStop(1,shade(w.c2,0.8));
   ctx.globalAlpha=w.surface==="jelly"?0.82:1;
   ctx.fillStyle=g;ctx.fill();ctx.globalAlpha=1;
   ctx.lineWidth=4;ctx.strokeStyle=shade(w.c2,0.72);ctx.stroke();
@@ -521,11 +628,49 @@ function drawBody(now){
     ctx.beginPath();ctx.ellipse(cx-R*0.4,cy-R*0.52+sq*R*0.25,R*0.26,R*0.11,-0.6,0,6.29);ctx.fill();
   }else{ // 光面/果冻：强高光
     ctx.fillStyle="rgba(255,255,255,.55)";
-    ctx.beginPath();ctx.ellipse(cx-R*0.38,cy-R*0.48+sq*R*0.25,R*0.3,R*0.15,-0.6,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(cx-R*0.38*(1+sq*0.3),cy-R*0.48+sq*R*0.42,R*0.3*(1+sq*0.5),R*0.15*(1-sq*0.35),-0.6,0,6.29);ctx.fill();
     ctx.fillStyle="rgba(255,255,255,.3)";
     ctx.beginPath();ctx.ellipse(cx+R*0.45,cy+R*0.35,R*0.16,R*0.08,-0.6,0,6.29);ctx.fill();
   }
+  // 次表面散射边缘透光
+  ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=R*0.09;
+  blobPath(ctx,pts);ctx.stroke();
+  // 材质纹理: 植绒细绒 / 硅胶细孔 / 蜡面哑光斑 (确定性伪随机, 随形变偏移)
+  const texN=w.surface==="flock"?260:150;
+  for(let i=0;i<texN;i++){
+    const a=(i*137.508)%6.283,rr=Math.sqrt(((i*61)%100)/100)*R*0.96;
+    const tx=cx+Math.cos(a)*rr*(1+sq*0.35),ty=cy+Math.sin(a)*rr*(1-sq*0.42)+sq*R*0.28;
+    ctx.fillStyle=i%3?"rgba(255,255,255,.10)":"rgba(90,50,80,.08)";
+    ctx.beginPath();ctx.arc(tx,ty,w.surface==="flock"?1.3:1.8,0,6.29);ctx.fill();}
+  // 指尖凹痕阴影 + 压痕高光 rim + 深压褶皱
+  dents.forEach(dent=>{
+    if(dent.depth<0.05)return;
+    const dr=R*(0.30+dent.depth*0.30);
+    const dg=ctx.createRadialGradient(dent.x,dent.y,2,dent.x,dent.y,dr);
+    dg.addColorStop(0,"rgba(90,55,75,"+(0.26*dent.depth)+")");
+    dg.addColorStop(0.65,"rgba(90,55,75,"+(0.09*dent.depth)+")");
+    dg.addColorStop(1,"rgba(70,35,60,0)");
+    ctx.fillStyle=dg;ctx.beginPath();ctx.arc(dent.x,dent.y,dr,0,6.29);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,"+(0.5*dent.depth)+")";ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.arc(dent.x,dent.y,dr*0.82,Math.PI*1.08,Math.PI*1.72);ctx.stroke();
+    // 指纹弧
+    ctx.strokeStyle="rgba(90,50,80,"+(0.10*dent.depth)+")";ctx.lineWidth=1;
+    for(let k=1;k<=2;k++){ctx.beginPath();ctx.ellipse(dent.x,dent.y,dr*0.16*k,dr*0.12*k,0.4,0.3,5.6);ctx.stroke();}
+    if(dent.depth>0.55){ // 深压放射褶皱
+      ctx.strokeStyle="rgba(90,50,80,"+(0.28*(dent.depth-0.4))+")";ctx.lineWidth=1.8;ctx.lineCap="round";
+      for(let k=0;k<9;k++){const a=k/9*6.283+0.35;
+        ctx.beginPath();ctx.moveTo(dent.x+Math.cos(a)*dr*0.85,dent.y+Math.sin(a)*dr*0.85);
+        ctx.quadraticCurveTo(dent.x+Math.cos(a+0.16)*dr*1.25,dent.y+Math.sin(a+0.16)*dr*1.25,
+          dent.x+Math.cos(a)*dr*1.6,dent.y+Math.sin(a)*dr*1.6);ctx.stroke();}}
+  });
   ctx.restore();
+  // 麦芽糖拉丝
+  if(strands.length){ctx.save();ctx.lineCap="round";
+    strands.forEach(st=>{ctx.globalAlpha=Math.max(0,st.life)*0.75;
+      ctx.strokeStyle=shade(w.c2,1.05);ctx.lineWidth=1+st.life*3.2;
+      ctx.beginPath();ctx.moveTo(st.x,st.y);
+      ctx.quadraticCurveTo((st.x+st.tx)/2+Math.sin(st.life*9)*6,(st.y+st.ty)/2,st.tx,st.ty);ctx.stroke();});
+    ctx.restore();ctx.globalAlpha=1;}
   if(w.surface==="wax"&&waxBroken){ // 碎蜡裂纹
     ctx.save();blobPath(ctx,pts);ctx.clip();
     ctx.strokeStyle="rgba(255,250,235,.9)";ctx.lineWidth=2.4;ctx.lineCap="round";
@@ -537,7 +682,9 @@ function drawBody(now){
   drawAcc(ctx,w,cx,cy-R*(1-sq*0.48)+sq*R*0.32,R);
   // 包膜
   if(w.pack!=="bare"){
-    const bw=R*2.55,bh=R*2.75,bx=cx-bw/2,by=cy-bh/2+sq*R*0.12;
+    let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+    pts.forEach(q=>{mnx=Math.min(mnx,q.x);mxx=Math.max(mxx,q.x);mny=Math.min(mny,q.y);mxy=Math.max(mxy,q.y);});
+    const pad=R*0.30,bx=mnx-pad,by=mny-pad*0.9,bw=(mxx-mnx)+pad*2,bh=(mxy-mny)+pad*1.9;
     ctx.save();
     ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2.5;
     ctx.fillStyle=w.pack==="bag"?"rgba(255,255,255,.07)":"rgba(255,255,255,.13)";
@@ -546,6 +693,10 @@ function drawBody(now){
     ctx.beginPath();ctx.moveTo(bx+R*0.25,by+bh-R*0.3);ctx.lineTo(bx+bw*0.42,by+R*0.25);ctx.stroke();
     ctx.fillStyle="rgba(255,255,255,.75)";ctx.font="700 "+Math.max(10,R*0.11)+"px 'PingFang SC',sans-serif";ctx.textAlign="center";
     ctx.fillText(w.pack==="bag"?"手感袋 · 隔袋玩":"保鲜膜封层",cx,by+R*0.3);
+    if(sq>0.25){ctx.strokeStyle="rgba(255,255,255,.30)";ctx.lineWidth=1.6; // 袋体受压褶皱
+      for(let i=0;i<6;i++){const wx2=bx+bw*(0.12+i*0.15);
+        ctx.beginPath();ctx.moveTo(wx2,by+bh*0.15);
+        ctx.quadraticCurveTo(wx2+Math.sin(i*2.3)*R*0.08*sq,by+bh*0.5,wx2,by+bh*0.85);ctx.stroke();}}
     ctx.restore();
   }
   rings=rings.filter(r=>r.a>0.02);

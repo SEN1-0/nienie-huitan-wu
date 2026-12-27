@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>捏捏回弹屋 · 3D真实捏碎</title>
+<title>捏捏回弹屋 · 袋装大特写捏碎</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#1a1026;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -149,6 +149,66 @@ input[type=color]{width:46px;height:38px;border:2px solid rgba(255,255,255,.35);
  #homeScr .bigStart{font-size:19px;padding:9px 32px}
  #homeScr .btn{padding:8px 11px;font-size:13.5px}#homeScr .btn.ghost{padding:8px 11px;font-size:13px}
  #homeScr .row{gap:6px}small.note{font-size:11px;margin-top:7px}}
+
+/* ===== v11 质感重做: 奶油卡片 + 浅木纹桌面 + 深绿按钮 (学同行封面语言, 原创配色) ===== */
+html,body{background:#e9cb9f;color:#3d2b1f}
+#app{background:radial-gradient(120% 70% at 50% 0%,rgba(255,248,225,.65),rgba(255,248,225,0) 60%),repeating-linear-gradient(93deg,rgba(146,96,52,.10) 0 2px,transparent 2px 92px),repeating-linear-gradient(0deg,rgba(120,72,32,.07) 0 1px,transparent 1px 7px),linear-gradient(180deg,#f4dbb0,#e8c693 55%,#d9ae76)}
+h1{background:none;-webkit-background-clip:initial;background-clip:initial;color:#173f2a;filter:none;text-shadow:0 2px 0 rgba(255,248,225,.9),0 6px 18px rgba(90,55,20,.25)}
+.sub{color:#5b4326}.hook{color:#7a5c38}
+.btn{background:linear-gradient(180deg,#fffaf0,#f6e5c2);color:#274434;border:1.5px solid rgba(122,84,40,.35);box-shadow:0 5px 0 #c9a86a,0 10px 22px rgba(90,55,20,.28)}
+.btn:active{box-shadow:0 2px 0 #c9a86a}
+.btn.pink{background:linear-gradient(180deg,#22744c,#124c30);color:#fff8e7;border-color:rgba(8,45,28,.5);box-shadow:0 6px 0 #0b3520,0 12px 26px rgba(18,76,48,.38)}
+.btn.pink:active{box-shadow:0 2px 0 #0b3520}
+.btn.ghost{background:rgba(255,250,240,.88);color:#3d5a45;box-shadow:inset 0 0 0 1.5px rgba(122,84,40,.35),0 4px 14px rgba(90,55,20,.18)}
+#toast{background:linear-gradient(180deg,#22744c,#124c30);color:#fff8e7;box-shadow:0 12px 30px rgba(18,76,48,.4)}
+small.note{color:#7a5c38}
+.pageHead h2{color:#173f2a;text-shadow:0 1px 0 rgba(255,248,225,.8)}
+.backBtn{border-color:rgba(122,84,40,.4);background:rgba(255,250,240,.92);color:#274434}
+.sec{color:#14532d}.sec span{color:#8a6a42}
+.chipBtn{border-color:rgba(122,84,40,.3);background:rgba(255,250,240,.92);color:#3d2b1f}
+.chipBtn small{color:#8a6a42}
+.chipBtn.on{border-color:#14532d;background:#dcefd9;color:#173f2a}
+.swatch{border-color:rgba(122,84,40,.35)}.swatch.on{border-color:#14532d}
+.sliderRow{color:#5b4326}.sliderRow output{color:#b91c1c}
+input[type=range]{accent-color:#14532d}
+input[type=text],textarea{background:rgba(255,250,240,.96);border-color:rgba(122,84,40,.35);color:#3d2b1f}
+input[type=text]:focus,textarea:focus{border-color:#14532d}
+.colorRow{color:#5b4326}
+.feelTag{background:rgba(255,250,240,.85);border-color:rgba(20,83,45,.45);color:#5b4326}
+.card{background:rgba(255,250,240,.96);border-color:rgba(122,84,40,.3);box-shadow:0 8px 22px rgba(90,55,20,.18)}
+.cardMeta{color:#8a6a42}.cardMeta b{color:#b91c1c}
+.badge{background:#dcefd9;color:#14532d}.badge.mine{background:#fde8c8;color:#92400e}
+.empty{color:#7a5c38}
+#playName{color:#173f2a;text-shadow:0 2px 0 rgba(255,248,225,.95),0 5px 16px rgba(90,55,20,.3)}
+#playMeta{color:#5b4326;text-shadow:none}
+#foodTag{background:rgba(255,247,230,.95);border-color:rgba(185,28,28,.35);color:#b91c1c}
+#hint{background:rgba(255,250,240,.94);color:#3d2b1f;text-shadow:none;box-shadow:0 6px 18px rgba(90,55,20,.25)}
+.rateBox{background:rgba(255,250,240,.97);border-color:rgba(122,84,40,.35)}
+.star{color:rgba(122,84,40,.3)}.star.on{color:#f59e0b;text-shadow:0 0 12px rgba(245,158,11,.55)}
+.iconBtn{border-color:rgba(122,84,40,.4);background:rgba(255,250,240,.92);color:#274434}
+.modal{background:rgba(60,40,20,.45)}
+.panel{background:#fffaf0;border-color:rgba(122,84,40,.35)}
+.panel h2{color:#173f2a}
+.toolBtn{border-color:rgba(122,84,40,.35);background:rgba(255,250,240,.94);color:#3d2b1f;box-shadow:0 4px 14px rgba(90,55,20,.2)}
+.toolBtn small{color:#b91c1c}
+.toolBtn.on{border-color:#14532d;background:#dcefd9;color:#173f2a}
+.atlasCard{background:rgba(255,250,240,.96);border-color:rgba(122,84,40,.3);color:#3d2b1f;box-shadow:0 8px 22px rgba(90,55,20,.16)}
+.atlasCard .am{color:#8a6a42}.atlasCard .got{color:#b91c1c}
+#homeScr .btn.ghost{background:rgba(255,250,240,.92)}
+#themeBtn{border-color:rgba(20,83,45,.45);background:linear-gradient(135deg,#fffaf0,#f6e5c2);color:#3d2b1f;box-shadow:0 10px 24px rgba(90,55,20,.28)}
+#themeBtn b{color:#b91c1c}#themeBtn small{color:#7a5c38}
+#creatorBtn{border-color:rgba(122,84,40,.35);background:rgba(255,250,240,.92);color:#5b4326}
+#creatorBtn b{color:#14532d}
+.recipeCard{background:rgba(255,250,240,.96);border-color:rgba(20,83,45,.4)}
+.recipeCard .rt{color:#173f2a}
+.rbar{color:#5b4326}.rbar output{color:#b91c1c}
+.rbar .track{background:rgba(122,84,40,.18)}
+.rbar .fill{background:linear-gradient(90deg,#22744c,#7bc950)}
+#makerTheme{background:rgba(255,250,240,.9);border-color:rgba(20,83,45,.5);color:#5b4326}
+#wallSummary{background:rgba(255,250,240,.96);border-color:rgba(20,83,45,.4);color:#5b4326}
+#wallSummary b{color:#b91c1c}
+.badge.theme{background:#fde8c8;color:#92400e}.badge.remix{background:#dcefd9;color:#14532d}
+@keyframes btnPulse{0%,100%{transform:scale(1);box-shadow:0 6px 0 #0b3520,0 0 0 0 rgba(34,116,76,.55)}50%{transform:scale(1.09);box-shadow:0 6px 0 #0b3520,0 0 0 10px rgba(34,116,76,0)}}
 </style>
 </head>
 <body>
@@ -165,7 +225,7 @@ input[type=color]{width:46px;height:38px;border:2px solid rgba(255,255,255,.35);
 <section id="homeScr" class="screen">
   <h1>捏捏回弹屋</h1>
   <div class="sub">人人做捏捏 · 捏碎它 · 晒上广场</div>
-  <div class="hook">3D真实捏碎 · 24款图鉴 · 人人做捏捏</div>
+  <div class="hook">袋装大特写 · 点哪碎哪 · 24款图鉴</div>
   <button id="themeBtn"></button>
   <div class="spacer"></div>
   <button id="creatorBtn"></button>
@@ -369,30 +429,30 @@ const PRESETS=[
 
 /* v9 24款食物图鉴（原创自绘造型/文案）（原创自绘造型/文案；思路借鉴品类:袋装居中+图鉴+工具栏+材料分层） */
 const FOODS=[
- {id:"yolk",name:"流心咸蛋黄",tag:"脆皮 · 流心爆浆",core:"clay",shape:"egg",c1:"#fff8ea",c2:"#f6dfae",fill:"#ff9d1c",fill2:"#ffb84d",kind:"yolk",wax:"7:3",layers:2,soft:52,reb:34,likes:231},
- {id:"pom",name:"爆籽红石榴",tag:"脆皮 · 爆籽噼啪",core:"silicone",shape:"bun",c1:"#ff8fa3",c2:"#c9184a",fill:"#ff2e63",fill2:"#ff8fa3",kind:"seeds",wax:"8:2",layers:1,soft:58,reb:52,likes:268},
- {id:"lime",name:"青柠汽水",tag:"脆皮 · 气泡沙沙",core:"silicone",shape:"citrus",c1:"#eaffb0",c2:"#7bc950",fill:"#d9f99d",fill2:"#ffffff",kind:"soda",wax:"8:2",layers:1,soft:64,reb:66,likes:194},
- {id:"peachfood",name:"蜜桃脆皮",tag:"脆皮 · 桃汁湿润",core:"pu",shape:"peach",c1:"#ffe0d1",c2:"#ff9d7a",fill:"#ffb59e",fill2:"#ff7a59",kind:"juice",wax:"7:3",layers:2,soft:72,reb:26,likes:217},
- {id:"berry",name:"草莓奶芯",tag:"脆皮 · 奶芯软糯",core:"maltose",shape:"berry",c1:"#ffb3c6",c2:"#e63950",fill:"#fff0f3",fill2:"#ff8fa3",kind:"cream",wax:"6:4",layers:2,soft:82,reb:20,likes:246},
- {id:"mango",name:"芒果糯米",tag:"脆皮 · 糯香拉丝",core:"maltose",shape:"egg",c1:"#ffe29a",c2:"#ff9f1c",fill:"#fff6e3",fill2:"#ffd23e",kind:"cream",wax:"7:3",layers:3,soft:76,reb:18,likes:173},
- {id:"grape",name:"葡萄爆珠",tag:"脆皮 · 爆珠弹跳",core:"silicone",shape:"bun",c1:"#d8bbff",c2:"#7b2cbf",fill:"#9d4edd",fill2:"#e0aaff",kind:"seeds",wax:"8:2",layers:2,soft:60,reb:58,likes:188},
- {id:"cheese",name:"芝士流心",tag:"厚壳 · 拉丝流心",core:"clay",shape:"jelly",c1:"#fff3b0",c2:"#ffb703",fill:"#ff8500",fill2:"#ffd23e",kind:"yolk",wax:"6:4",layers:3,soft:55,reb:30,likes:201},
- {id:"blueberry",name:"蓝莓爆珠",tag:"脆皮 · 爆珠酸甜",core:"silicone",shape:"bun",c1:"#a5b4fc",c2:"#4338ca",fill:"#3730a3",fill2:"#818cf8",kind:"seeds",wax:"8:2",layers:1,soft:60,reb:56,likes:214},
- {id:"orange",name:"橙子汽水",tag:"脆皮 · 气泡橙香",core:"silicone",shape:"citrus",c1:"#fed7aa",c2:"#f97316",fill:"#ffedd5",fill2:"#ffffff",kind:"soda",wax:"8:2",layers:1,soft:62,reb:64,likes:189},
- {id:"lemon",name:"柠檬脆脆",tag:"薄脆 · 酸爽气泡",core:"silicone",shape:"citrus",c1:"#fef9c3",c2:"#eab308",fill:"#fef08a",fill2:"#ffffff",kind:"soda",wax:"8:2",layers:1,soft:58,reb:68,likes:176},
- {id:"kiwi",name:"猕猴桃籽",tag:"脆皮 · 黑籽噼啪",core:"pu",shape:"egg",c1:"#d9f99d",c2:"#65a30d",fill:"#365314",fill2:"#a3e635",kind:"seeds",wax:"7:3",layers:2,soft:70,reb:30,likes:168},
- {id:"melon",name:"西瓜爆籽",tag:"脆皮 · 红瓤黑籽",core:"silicone",shape:"bun",c1:"#fecdd3",c2:"#e11d48",fill:"#1f2937",fill2:"#fb7185",kind:"seeds",wax:"8:2",layers:2,soft:64,reb:54,likes:257},
- {id:"pineapple",name:"菠萝流汁",tag:"脆皮 · 酸甜汁水",core:"pu",shape:"egg",c1:"#fde68a",c2:"#d97706",fill:"#fbbf24",fill2:"#f59e0b",kind:"juice",wax:"7:3",layers:2,soft:68,reb:32,likes:183},
- {id:"coconut",name:"椰子奶芯",tag:"厚壳 · 椰奶软糯",core:"maltose",shape:"egg",c1:"#ffffff",c2:"#d6c7b2",fill:"#fff7ed",fill2:"#e7d8c3",kind:"cream",wax:"6:4",layers:3,soft:80,reb:22,likes:195},
- {id:"choco",name:"巧克力流心",tag:"脆皮 · 熔岩流心",core:"clay",shape:"jelly",c1:"#d6a679",c2:"#7c4a2d",fill:"#4a2c17",fill2:"#8a5a33",kind:"yolk",wax:"7:3",layers:2,soft:66,reb:28,likes:272},
- {id:"matcha",name:"抹茶奶芯",tag:"脆皮 · 茶香奶糯",core:"maltose",shape:"bun",c1:"#bbf7d0",c2:"#4d7c0f",fill:"#ecfccb",fill2:"#84cc16",kind:"cream",wax:"7:3",layers:2,soft:78,reb:24,likes:207},
- {id:"taro",name:"芋泥流心",tag:"脆皮 · 紫芋绵密",core:"maltose",shape:"cloud",c1:"#e9d5ff",c2:"#9333ea",fill:"#f3e8ff",fill2:"#c084fc",kind:"cream",wax:"6:4",layers:2,soft:84,reb:18,likes:221},
- {id:"corn",name:"玉米爆籽",tag:"脆皮 · 金粒噼啪",core:"silicone",shape:"egg",c1:"#fef08a",c2:"#ca8a04",fill:"#eab308",fill2:"#fde047",kind:"seeds",wax:"8:2",layers:2,soft:60,reb:52,likes:164},
- {id:"eggtart",name:"蛋挞流心",tag:"酥壳 · 蛋奶流心",core:"clay",shape:"bun",c1:"#fde68a",c2:"#b45309",fill:"#f59e0b",fill2:"#fcd34d",kind:"yolk",wax:"8:2",layers:1,soft:62,reb:34,likes:238},
- {id:"honey",name:"蜂蜜流心",tag:"脆皮 · 蜜浆拉丝",core:"maltose",shape:"jelly",c1:"#fde68a",c2:"#d97706",fill:"#b45309",fill2:"#fbbf24",kind:"yolk",wax:"7:3",layers:2,soft:82,reb:16,likes:199},
- {id:"boba",name:"珍珠奶茶",tag:"脆皮 · 珍珠弹跳",core:"silicone",shape:"bun",c1:"#f5d0a9",c2:"#b07d4f",fill:"#2b2118",fill2:"#6b4f35",kind:"seeds",wax:"7:3",layers:2,soft:66,reb:50,likes:286},
- {id:"cherry",name:"樱桃爆汁",tag:"薄脆 · 爆汁酸甜",core:"pu",shape:"berry",c1:"#fecdd3",c2:"#be123c",fill:"#e11d48",fill2:"#fb7185",kind:"juice",wax:"8:2",layers:1,soft:70,reb:36,likes:244},
- {id:"avocado",name:"牛油果奶芯",tag:"脆皮 · 绵密奶芯",core:"pu",shape:"egg",c1:"#d9f99d",c2:"#4d7c0f",fill:"#fef9c3",fill2:"#a3e635",kind:"cream",wax:"7:3",layers:2,soft:76,reb:26,likes:172}
+ {id:"yolk",name:"流心咸蛋黄",tag:"脆皮 · 流心爆浆",core:"clay",shape:"egg",c1:"#a8b98a",c2:"#7d9163",fill:"#ff9d1c",fill2:"#ffb84d",kind:"yolk",wax:"7:3",layers:2,soft:52,reb:34,likes:231},
+ {id:"pom",name:"爆籽红石榴",tag:"脆皮 · 爆籽噼啪",core:"silicone",shape:"bun",c1:"#e0455a",c2:"#a4133c",fill:"#ff2e63",fill2:"#ff8fa3",kind:"seeds",wax:"8:2",layers:1,soft:58,reb:52,likes:268},
+ {id:"lime",name:"青柠汽水",tag:"脆皮 · 气泡沙沙",core:"silicone",shape:"citrus",c1:"#b7e26b",c2:"#5da33a",fill:"#d9f99d",fill2:"#ffffff",kind:"soda",wax:"8:2",layers:1,soft:64,reb:66,likes:194},
+ {id:"peachfood",name:"蜜桃脆皮",tag:"脆皮 · 桃汁湿润",core:"pu",shape:"peach",c1:"#ffb59e",c2:"#f2784b",fill:"#ffb59e",fill2:"#ff7a59",kind:"juice",wax:"7:3",layers:2,soft:72,reb:26,likes:217},
+ {id:"berry",name:"草莓奶芯",tag:"脆皮 · 奶芯软糯",core:"maltose",shape:"berry",c1:"#f2788c",c2:"#c9184a",fill:"#fff0f3",fill2:"#ff8fa3",kind:"cream",wax:"6:4",layers:2,soft:82,reb:20,likes:246},
+ {id:"mango",name:"芒果糯米",tag:"脆皮 · 糯香拉丝",core:"maltose",shape:"egg",c1:"#ffc94d",c2:"#f08c00",fill:"#fff6e3",fill2:"#ffd23e",kind:"cream",wax:"7:3",layers:3,soft:76,reb:18,likes:173},
+ {id:"grape",name:"葡萄爆珠",tag:"脆皮 · 爆珠弹跳",core:"silicone",shape:"bun",c1:"#b388eb",c2:"#6d28a8",fill:"#9d4edd",fill2:"#e0aaff",kind:"seeds",wax:"8:2",layers:2,soft:60,reb:58,likes:188},
+ {id:"cheese",name:"芝士流心",tag:"厚壳 · 拉丝流心",core:"clay",shape:"jelly",c1:"#ffd23e",c2:"#f59e0b",fill:"#ff8500",fill2:"#ffd23e",kind:"yolk",wax:"6:4",layers:3,soft:55,reb:30,likes:201},
+ {id:"blueberry",name:"蓝莓爆珠",tag:"脆皮 · 爆珠酸甜",core:"silicone",shape:"bun",c1:"#7c8cf8",c2:"#3730a3",fill:"#3730a3",fill2:"#818cf8",kind:"seeds",wax:"8:2",layers:1,soft:60,reb:56,likes:214},
+ {id:"orange",name:"橙子汽水",tag:"脆皮 · 气泡橙香",core:"silicone",shape:"citrus",c1:"#ffb25e",c2:"#ea580c",fill:"#ffedd5",fill2:"#ffffff",kind:"soda",wax:"8:2",layers:1,soft:62,reb:64,likes:189},
+ {id:"lemon",name:"柠檬脆脆",tag:"薄脆 · 酸爽气泡",core:"silicone",shape:"citrus",c1:"#f7e26b",c2:"#d9a400",fill:"#fef08a",fill2:"#ffffff",kind:"soda",wax:"8:2",layers:1,soft:58,reb:68,likes:176},
+ {id:"kiwi",name:"猕猴桃籽",tag:"脆皮 · 黑籽噼啪",core:"pu",shape:"egg",c1:"#a3d65c",c2:"#4d7c0f",fill:"#365314",fill2:"#a3e635",kind:"seeds",wax:"7:3",layers:2,soft:70,reb:30,likes:168},
+ {id:"melon",name:"西瓜爆籽",tag:"脆皮 · 红瓤黑籽",core:"silicone",shape:"bun",c1:"#7fb069",c2:"#386641",fill:"#1f2937",fill2:"#fb7185",kind:"seeds",wax:"8:2",layers:2,soft:64,reb:54,likes:257},
+ {id:"pineapple",name:"菠萝流汁",tag:"脆皮 · 酸甜汁水",core:"pu",shape:"egg",c1:"#f2c14e",c2:"#b7791f",fill:"#fbbf24",fill2:"#f59e0b",kind:"juice",wax:"7:3",layers:2,soft:68,reb:32,likes:183},
+ {id:"coconut",name:"椰子奶芯",tag:"厚壳 · 椰奶软糯",core:"maltose",shape:"egg",c1:"#e8dcc8",c2:"#b49b78",fill:"#fff7ed",fill2:"#e7d8c3",kind:"cream",wax:"6:4",layers:3,soft:80,reb:22,likes:195},
+ {id:"choco",name:"巧克力流心",tag:"脆皮 · 熔岩流心",core:"clay",shape:"jelly",c1:"#a06a42",c2:"#5c3a21",fill:"#4a2c17",fill2:"#8a5a33",kind:"yolk",wax:"7:3",layers:2,soft:66,reb:28,likes:272},
+ {id:"matcha",name:"抹茶奶芯",tag:"脆皮 · 茶香奶糯",core:"maltose",shape:"bun",c1:"#8fce62",c2:"#3f7a1e",fill:"#ecfccb",fill2:"#84cc16",kind:"cream",wax:"7:3",layers:2,soft:78,reb:24,likes:207},
+ {id:"taro",name:"芋泥流心",tag:"脆皮 · 紫芋绵密",core:"maltose",shape:"cloud",c1:"#c39bd8",c2:"#7d3c98",fill:"#f3e8ff",fill2:"#c084fc",kind:"cream",wax:"6:4",layers:2,soft:84,reb:18,likes:221},
+ {id:"corn",name:"玉米爆籽",tag:"脆皮 · 金粒噼啪",core:"silicone",shape:"egg",c1:"#f7d154",c2:"#c98a04",fill:"#eab308",fill2:"#fde047",kind:"seeds",wax:"8:2",layers:2,soft:60,reb:52,likes:164},
+ {id:"eggtart",name:"蛋挞流心",tag:"酥壳 · 蛋奶流心",core:"clay",shape:"bun",c1:"#f2b25c",c2:"#b45f06",fill:"#f59e0b",fill2:"#fcd34d",kind:"yolk",wax:"8:2",layers:1,soft:62,reb:34,likes:238},
+ {id:"honey",name:"蜂蜜流心",tag:"脆皮 · 蜜浆拉丝",core:"maltose",shape:"jelly",c1:"#f5b921",c2:"#b45309",fill:"#b45309",fill2:"#fbbf24",kind:"yolk",wax:"7:3",layers:2,soft:82,reb:16,likes:199},
+ {id:"boba",name:"珍珠奶茶",tag:"脆皮 · 珍珠弹跳",core:"silicone",shape:"bun",c1:"#d9a066",c2:"#8a5a33",fill:"#2b2118",fill2:"#6b4f35",kind:"seeds",wax:"7:3",layers:2,soft:66,reb:50,likes:286},
+ {id:"cherry",name:"樱桃爆汁",tag:"薄脆 · 爆汁酸甜",core:"pu",shape:"berry",c1:"#f26d85",c2:"#a4133c",fill:"#e11d48",fill2:"#fb7185",kind:"juice",wax:"8:2",layers:1,soft:70,reb:36,likes:244},
+ {id:"avocado",name:"牛油果奶芯",tag:"脆皮 · 绵密奶芯",core:"pu",shape:"egg",c1:"#8fbf5a",c2:"#386641",fill:"#fef9c3",fill2:"#a3e635",kind:"cream",wax:"7:3",layers:2,soft:76,reb:26,likes:172}
 ];
 function foodWork(f){return{id:"food-"+f.id,foodId:f.id,name:f.name,tag:f.tag,author:"图鉴",core:f.core,shape:f.shape,
  c1:f.c1,c2:f.c2,fill:f.fill,fill2:f.fill2,kind:f.kind,surface:"wax",wax:f.wax,layers:f.layers,pack:"bag",
@@ -505,8 +565,8 @@ setInterval(()=>{if(screen!=="play"||performance.now()<hintLockUntil)return;
 const N=56;let cx=0,cy=0,R=120,pts=[],vel=[];
 function layout(){
   if(screen==="maker"){cx=W*0.41;cy=H*0.195;R=Math.min(W,H)*0.145;}
-  else if(screen==="play"){cx=W/2;cy=H*0.44;R=Math.min(W*0.40,H*0.30);} // v5中心特写: 直径80%宽
-  else{cx=W*0.41;cy=H*0.43;R=Math.min(W*0.17,H*0.10);} // v7主页食物在主题卡与创作者条之间
+  else if(screen==="play"){cx=W*0.44;cy=H*0.43;R=Math.min(W*0.34,H*0.27);} // v5中心特写: 直径80%宽
+  else{cx=W*0.41;cy=H*0.44;R=Math.min(W*0.20,H*0.115);} // v7主页食物在主题卡与创作者条之间
 }
 function restRadius(a,kind){
   let m=1;
@@ -1177,7 +1237,7 @@ function drawBody(now){
     if(!w.kind)drawFace(ctx,w,cx,cy+sq*R*0.34+R*0.02,R,pressDepth);
     drawAcc(ctx,w,cx,cy-R*(1-sq*0.48)+sq*R*0.32,R);
     rings=rings.filter(r=>r.a>0.02);
-    rings.forEach(r=>{r.r+=3.4;r.a*=0.9;ctx.globalAlpha=r.a;ctx.strokeStyle="#ffd76e";ctx.lineWidth=3;
+    rings.forEach(r=>{r.r+=3.4;r.a*=0.9;ctx.globalAlpha=r.a;ctx.strokeStyle="#e63950";ctx.lineWidth=3;
       ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.29);ctx.stroke();});
     ctx.globalAlpha=1;
     particles=particles.filter(p=>p.life>0);
@@ -1189,7 +1249,7 @@ function drawBody(now){
     floaters=floaters.filter(f=>f.life>0);
     floaters.forEach(f=>{f.y-=1.15;f.life-=0.016;
       ctx.globalAlpha=Math.max(0,f.life);ctx.font="900 "+(f.big?27:20)+"px 'PingFang SC',sans-serif";
-      ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="rgba(87,18,51,.75)";
+      ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="rgba(61,43,31,.80)";
       ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.big?"#ffd76e":"#fff";ctx.fillText(f.txt,f.x,f.y);});
     ctx.globalAlpha=1;ctx.restore();return;
   }
@@ -1216,7 +1276,7 @@ function drawBody(now){
     ctx.fillStyle="rgba(255,255,255,.10)";
     ctx.beginPath();ctx.ellipse(cx-R*0.35,cy-R*0.45+sq*R*0.25,R*0.42,R*0.22,-0.6,0,6.29);ctx.fill();
   }else if(w.surface==="wax"&&!waxBroken){ // 蜡壳：哑光蜡层+蜡光
-    ctx.fillStyle="rgba(255,246,220,.30)";ctx.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3);
+    ctx.fillStyle="rgba(255,246,220,.10)";ctx.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3);
     for(let i=0;i<70;i++){const a=(i*137.5)%6.283,rr=Math.sqrt(((i*47)%100)/100)*R*0.97;
       ctx.fillStyle=i%4?"rgba(255,255,255,.05)":"rgba(160,110,60,.045)"; // v7蜡面颗粒减半, 少噪点马赛克
       ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*rr*(1+sq*0.3),cy+Math.sin(a)*rr*(1-sq*0.4)+sq*R*0.26,1.5,0.8,a,0,6.29);ctx.fill();} // 蜡面颗粒纹理
@@ -1316,7 +1376,7 @@ function drawBody(now){
     ctx.fillStyle="rgba(255,255,255,.75)";ctx.beginPath();ctx.arc(f.x-f.r*0.3,f.y-f.r*0.3,f.r*0.32,0,6.29);ctx.fill();});
   ctx.globalAlpha=1;
   rings=rings.filter(r=>r.a>0.02);
-  rings.forEach(r=>{r.r+=3.4;r.a*=0.9;ctx.globalAlpha=r.a;ctx.strokeStyle="#ffd76e";ctx.lineWidth=3;
+  rings.forEach(r=>{r.r+=3.4;r.a*=0.9;ctx.globalAlpha=r.a;ctx.strokeStyle="#e63950";ctx.lineWidth=3;
     ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.29);ctx.stroke();});
   ctx.globalAlpha=1;
   particles=particles.filter(p=>p.life>0);
@@ -1328,25 +1388,44 @@ function drawBody(now){
   floaters=floaters.filter(f=>f.life>0);
   floaters.forEach(f=>{f.y-=1.15;f.life-=0.016;
     ctx.globalAlpha=Math.max(0,f.life);ctx.font="900 "+(f.big?27:20)+"px 'PingFang SC',sans-serif";
-    ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="rgba(87,18,51,.75)";
+    ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="rgba(61,43,31,.80)";
     ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.big?"#ffd76e":"#fff";ctx.fillText(f.txt,f.x,f.y);});
   ctx.globalAlpha=1;ctx.restore();
 }
 function draw(now){
-  ctx.clearRect(0,0,W,H);
-  if(screen==="play"){ // v5沉浸特写: 柔光桌面+虚化托盘
-    const bg=ctx.createRadialGradient(W/2,H*0.42,10,W/2,H*0.42,Math.max(W,H)*0.75);
-    bg.addColorStop(0,"rgba(255,214,190,.28)");bg.addColorStop(0.55,"rgba(120,70,140,.16)");bg.addColorStop(1,"rgba(10,4,24,.55)");
-    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-    ctx.save();ctx.globalAlpha=0.5;ctx.fillStyle="rgba(255,240,225,.16)";
-    ctx.beginPath();ctx.ellipse(W/2,H*0.88,W*0.62,H*0.13,0,0,6.29);ctx.fill();
-    ctx.globalAlpha=0.35;ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2;
-    ctx.beginPath();ctx.ellipse(W/2,H*0.88,W*0.62,H*0.13,0,0,6.29);ctx.stroke();ctx.restore();
+  // v11 浅木纹桌面 + 奶油卡片(同行封面语言): 木板/木纹/柔光, 主体坐落在奶油卡上
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#f4dbb0");bg.addColorStop(0.55,"#e8c693");bg.addColorStop(1,"#d9ae76");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const plank=H/7;
+  for(let i=0;i<8;i++){const y=i*plank;
+    ctx.strokeStyle="rgba(146,96,52,.28)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+    ctx.strokeStyle="rgba(255,248,225,.35)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(0,y+2);ctx.lineTo(W,y+2);ctx.stroke();}
+  ctx.lineWidth=1.2;
+  for(let i=0;i<46;i++){const gy=((i*67)%100)/100*H,amp=2+((i*13)%5),ph=i*1.7;
+    ctx.strokeStyle=i%3?"rgba(150,100,55,.13)":"rgba(255,240,210,.20)";
+    ctx.beginPath();
+    for(let x=0;x<=W;x+=24){const y=gy+Math.sin(x/90+ph)*amp;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();}
+  const glow=ctx.createRadialGradient(W*0.42,H*0.36,10,W*0.42,H*0.36,Math.max(W,H)*0.72);
+  glow.addColorStop(0,"rgba(255,250,230,.50)");glow.addColorStop(0.6,"rgba(255,240,210,.10)");glow.addColorStop(1,"rgba(120,72,32,.16)");
+  ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+  if(screen==="home"||screen==="maker"||screen==="play"){
+    const cw=R*2.35,ch=R*2.55,cx0=cx-cw/2,cy0=cy-ch/2+((screen==="play")?R*0.06:0);
+    ctx.save();
+    ctx.shadowColor="rgba(90,55,20,.38)";ctx.shadowBlur=34;ctx.shadowOffsetY=14;
+    const cg=ctx.createLinearGradient(0,cy0,0,cy0+ch);
+    cg.addColorStop(0,"#fffaf0");cg.addColorStop(0.7,"#fdf0d5");cg.addColorStop(1,"#f6e2ba");
+    ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(cx0,cy0,cw,ch,Math.max(20,R*0.22));ctx.fill();
+    ctx.shadowColor="transparent";
+    ctx.strokeStyle="rgba(146,96,52,.30)";ctx.lineWidth=1.6;ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(cx0+5,cy0+5,cw-10,ch-10,Math.max(16,R*0.18));ctx.stroke();
+    ctx.restore();
+    drawBody(now);
   }
-  bgDots.forEach(d=>{ctx.globalAlpha=0.25+0.55*Math.abs(Math.sin(now/1400+d.p));
-    ctx.fillStyle="#ffe3f1";ctx.beginPath();ctx.arc(d.x*W,d.y*H,d.r,0,6.29);ctx.fill();});
-  ctx.globalAlpha=1;
-  if(screen==="home"||screen==="maker"||screen==="play")drawBody(now);
 }
 let lastT=performance.now(),fpsFrames=0,fpsAt=performance.now(),fps=60;
 function loop(now){
@@ -1372,48 +1451,62 @@ function glInit(){
     renderer.setPixelRatio(Math.min(1.6,devicePixelRatio||1));
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.outputColorSpace=THREE.SRGBColorSpace;
-    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
     const scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(34,1,0.1,60);camera.position.set(0,0.4,11);camera.lookAt(0,0,0);
-    scene.add(new THREE.HemisphereLight(0xfff2e0,0x4a2a6e,0.95));
-    const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(-4,6,7);
+    scene.add(new THREE.HemisphereLight(0xfff6e0,0x8a5a33,0.85));
+    const key=new THREE.DirectionalLight(0xfff1d6,2.4);key.position.set(-2.5,7,8);
     key.castShadow=true;key.shadow.mapSize.set(512,512);
     key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;
     key.shadow.radius=6;key.shadow.bias=-0.0004;key.shadow.normalBias=0.03;scene.add(key);
-    const rim=new THREE.DirectionalLight(0xffc7e3,1.15);rim.position.set(5,2,-4);scene.add(rim);
-    const fill=new THREE.PointLight(0xffe9c9,14,30);fill.position.set(3.5,-2,6);scene.add(fill);
+    const rim=new THREE.DirectionalLight(0xffffff,0.9);rim.position.set(5,2,-4);scene.add(rim);
+    const fill=new THREE.PointLight(0xffe2b0,10,30);fill.position.set(3.5,-2,6);scene.add(fill);
     // 地面阴影接收
-    const ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:0.34}));
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:0.16}));
     ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
     // 托盘
     const tray=new THREE.Mesh(new THREE.CylinderGeometry(1.16,0.94,0.09,48),
-      new THREE.MeshPhysicalMaterial({color:0xf6ead8,roughness:0.32,clearcoat:0.7,transparent:true,opacity:0.92}));
+      new THREE.MeshPhysicalMaterial({color:0xfff3da,roughness:0.24,clearcoat:0.85,transparent:true,opacity:0.96}));
     tray.receiveShadow=true;scene.add(tray);
     const trayRim=new THREE.Mesh(new THREE.TorusGeometry(1.16,0.035,12,64),
-      new THREE.MeshPhysicalMaterial({color:0xffe9c9,roughness:0.25,clearcoat:0.8}));
+      new THREE.MeshPhysicalMaterial({color:0xe8cfa3,roughness:0.28,clearcoat:0.8}));
     trayRim.rotation.x=Math.PI/2;scene.add(trayRim);
     // 内芯软体网格
     const coreGeo=new THREE.SphereGeometry(1,52,38);
     const coreBase=coreGeo.attributes.position.array.slice();
-    const coreMat=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:0.42,clearcoat:0.55,clearcoatRoughness:0.35,sheen:0.4,sheenColor:new THREE.Color(0xffffff)});
+    const coreMat=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:0.38,clearcoat:0.65,clearcoatRoughness:0.35,sheen:0.4,sheenColor:new THREE.Color(0xffffff)});
     const core=new THREE.Mesh(coreGeo,coreMat);core.castShadow=true;
     const shellCanvas=document.createElement("canvas");shellCanvas.width=1024;shellCanvas.height=512;
     const shellTex=new THREE.CanvasTexture(shellCanvas);shellTex.colorSpace=THREE.SRGBColorSpace;
     const shell=new THREE.Mesh(new THREE.SphereGeometry(1.028,52,38),
-      new THREE.MeshPhysicalMaterial({map:shellTex,transparent:true,roughness:0.52,clearcoat:0.3,clearcoatRoughness:0.5}));
+      new THREE.MeshPhysicalMaterial({map:shellTex,transparent:true,roughness:0.46,clearcoat:0.45,clearcoatRoughness:0.5}));
     shell.castShadow=true;
     const body=new THREE.Group();body.add(core);body.add(shell);scene.add(body);
     // 袋子: 透光膜椭球 + 密封条
-    const bagMat=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:0.045,roughness:0.06,metalness:0,clearcoat:1,clearcoatRoughness:0.08,side:THREE.DoubleSide,depthWrite:false});
+    const bagMat=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:0.13,roughness:0.06,metalness:0,clearcoat:1,clearcoatRoughness:0.08,side:THREE.DoubleSide,depthWrite:false});
     const bag=new THREE.Mesh(new THREE.SphereGeometry(1,40,28),bagMat);bag.renderOrder=5;scene.add(bag);
     const seal=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.06,0.07),
-      new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:0.10,roughness:0.25,clearcoat:0.8,depthWrite:false}));
+      new THREE.MeshPhysicalMaterial({color:0xf7ead0,transparent:true,opacity:0.18,roughness:0.25,clearcoat:0.8,depthWrite:false}));
     seal.renderOrder=6;scene.add(seal);
+    // 袋面斜高光带: 隔袋捏的塑料膜反光(同行大特写关键质感)
+    const hiCanvas=document.createElement("canvas");hiCanvas.width=128;hiCanvas.height=256;
+    {const hc=hiCanvas.getContext("2d");const hg=hc.createLinearGradient(0,0,128,0);
+     hg.addColorStop(0,"rgba(255,255,255,0)");hg.addColorStop(0.5,"rgba(255,255,255,.9)");hg.addColorStop(1,"rgba(255,255,255,0)");
+     hc.fillStyle=hg;hc.fillRect(0,0,128,256);
+     const vg=hc.createLinearGradient(0,0,0,256);
+     vg.addColorStop(0,"rgba(0,0,0,1)");vg.addColorStop(0.25,"rgba(0,0,0,0)");vg.addColorStop(0.75,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,1)");
+     hc.globalCompositeOperation="destination-out";hc.fillStyle=vg;hc.fillRect(0,0,128,256);}
+    const hiTex=new THREE.CanvasTexture(hiCanvas);
+    const hiMat=op=>new THREE.MeshBasicMaterial({map:hiTex,color:0xffffff,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    const bagHi1=new THREE.Mesh(new THREE.PlaneGeometry(0.42,1.9),hiMat(0.16));
+    bagHi1.rotation.z=0.55;bagHi1.renderOrder=7;scene.add(bagHi1);
+    const bagHi2=new THREE.Mesh(new THREE.PlaneGeometry(0.20,1.5),hiMat(0.10));
+    bagHi2.rotation.z=0.55;bagHi2.renderOrder=7;scene.add(bagHi2);
     // 流心粒子
     const fillMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,10),
       new THREE.MeshPhysicalMaterial({roughness:0.18,clearcoat:0.9}),240);
     fillMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);fillMesh.castShadow=true;fillMesh.frustumCulled=false;scene.add(fillMesh);
-    gl={renderer,scene,camera,core,coreGeo,coreBase,coreMat,body,shell,shellCanvas,shellTex,shellKey:'',bag,seal,tray,trayRim,ground,fillMesh,
+    gl={renderer,scene,camera,core,coreGeo,coreBase,coreMat,body,shell,shellCanvas,shellTex,shellKey:'',bag,seal,bagHi1,bagHi2,tray,trayRim,ground,fillMesh,
         shardMeshes:[],shardKey:"",colorKey:"",dummy:new THREE.Object3D(),tmpC:new THREE.Color()};
     glOn=true;
     window.__nienie10={get glOn(){return glOn},three:THREE.REVISION,
@@ -1447,7 +1540,8 @@ function glPaintCore(w){
   const tmp=new THREE.Color();
   for(let i=0;i<n;i++){
     let x=gl.coreBase[i*3],y=gl.coreBase[i*3+1],z=gl.coreBase[i*3+2];
-    tmp.copy(c1).lerp(c2,Math.min(1,Math.max(0,0.5-y*0.62)));
+    tmp.copy(c1).lerp(c2,Math.min(1,Math.max(0,0.5-y*0.78)));
+    if(waxBroken&&(w.kind==="yolk"||w.kind==="cream"))tmp.set(0xfff6e8).lerp(fill2,Math.min(1,Math.max(0,0.5-y*0.5))*0.35);
     // 食材纹理直接长在网格顶点色上(非贴图): 籽粒/流心/气泡/奶芯
     if(w.kind&&z>0.25){
       const h=Math.abs(Math.sin(i*127.1)*43758.5)%1;
@@ -1460,8 +1554,8 @@ function glPaintCore(w){
     }
     // 蜡面哑光斑 / 植绒雾感
     const h2=Math.abs(Math.sin(i*311.7)*12543.2)%1;
-    if(w.surface==="wax"&&!waxBroken)tmp.lerp(new THREE.Color(0xfff6dc),0.20+h2*0.14);
-    if(w.surface==="flock")tmp.lerp(new THREE.Color(0xffffff),0.16);
+    if(w.surface==="wax"&&!waxBroken)tmp.lerp(new THREE.Color(0xfff6dc),0.04+h2*0.05);
+    if(w.surface==="flock")tmp.lerp(new THREE.Color(0xffffff),0.08);
     colors[i*3]=tmp.r;colors[i*3+1]=tmp.g;colors[i*3+2]=tmp.b;
   }
   gl.coreGeo.setAttribute("color",new THREE.BufferAttribute(colors,3));
@@ -1477,17 +1571,25 @@ function glPaintShell(w){
   const c=gl.shellCanvas.getContext("2d"),W2=1024,H2=512;
   const g=c.createLinearGradient(0,0,0,H2);g.addColorStop(0,shade(w.c1,1.05));g.addColorStop(0.55,w.c1);g.addColorStop(1,shade(w.c2,0.92));
   c.globalCompositeOperation="source-over";c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,W2,H2);
-  c.fillStyle="rgba(255,246,220,.35)";c.fillRect(0,0,W2,H2);
+  c.fillStyle="rgba(255,246,220,.08)";c.fillRect(0,0,W2,H2);
   for(let i=0;i<2600;i++){const x=(i*197.3)%W2,y=(i*89.7)%H2;
-    c.fillStyle=i%4?"rgba(255,255,255,.06)":"rgba(160,110,60,.05)";
+    c.fillStyle=i%4?"rgba(255,255,255,.10)":"rgba(90,55,25,.10)";
     c.beginPath();c.ellipse(x,y,1.6,0.9,i,0,6.29);c.fill();}
+  // 蜡壳斑驳: 大块柔和色斑+细砂点, 不再是纯色塑料球
+  for(let i=0;i<110;i++){const x=(i*173.3)%W2,y=(i*97.7)%H2,r=18+((i*29)%46);
+    const bg2=c.createRadialGradient(x,y,2,x,y,r);
+    bg2.addColorStop(0,i%3?"rgba(255,255,255,.10)":"rgba(70,45,20,.10)");bg2.addColorStop(1,"rgba(255,255,255,0)");
+    c.fillStyle=bg2;c.beginPath();c.arc(x,y,r,0,6.29);c.fill();}
+  for(let i=0;i<900;i++){const x=(i*211.7)%W2,y=(i*131.3)%H2;
+    c.fillStyle=i%5?"rgba(70,45,20,.16)":"rgba(255,255,255,.22)";
+    c.beginPath();c.arc(x,y,0.8+((i*7)%10)/7,0,6.29);c.fill();}
   // 食材图案长在蜡壳上(正面区域)
-  if(w.kind){for(let i=0;i<220;i++){
+  if(w.kind){for(let i=0;i<(w.kind==="seeds"?130:220);i++){
     const a=i*2.39996,rr=Math.sqrt(((i*73)%97)/97)*0.92;
     const lx=Math.cos(a)*rr+Math.sin(i*39.7)*0.05,ly=Math.sin(a)*rr+Math.cos(i*27.3)*0.05;
     const ux=Math.acos(Math.max(-1,Math.min(1,-lx)))/6.283*W2,uy=(1-Math.acos(Math.max(-1,Math.min(1,ly)))/Math.PI)*H2;
     if(w.kind==="seeds"){c.fillStyle=i%3?w.fill:w.fill2;c.globalAlpha=0.85;
-      c.beginPath();c.ellipse(ux,uy,13,10,a,0,6.29);c.fill();
+      c.beginPath();c.ellipse(ux,uy,10,8,a,0,6.29);c.fill();
       c.fillStyle="rgba(255,255,255,.8)";c.beginPath();c.arc(ux-4,uy-3,2.6,0,6.29);c.fill();c.globalAlpha=1;}
     else if(w.kind==="soda"){c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=2;
       c.beginPath();c.arc(ux,uy,3+((i*7)%9),0,6.29);c.stroke();}
@@ -1496,6 +1598,11 @@ function glPaintShell(w){
     else if(w.kind==="juice"){c.fillStyle=w.fill2;c.globalAlpha=0.30;
       c.beginPath();c.arc(ux,uy,7,0,6.29);c.fill();c.globalAlpha=1;}
   }}
+  // 正面斜高光: 蜡壳油润反光
+  c.save();c.translate(196,178);c.rotate(-0.55);
+  const hg2=c.createRadialGradient(0,0,4,0,0,120);
+  hg2.addColorStop(0,"rgba(255,255,255,.42)");hg2.addColorStop(0.55,"rgba(255,255,255,.14)");hg2.addColorStop(1,"rgba(255,255,255,0)");
+  c.fillStyle=hg2;c.beginPath();c.ellipse(0,0,120,44,0,0,6.29);c.fill();c.restore();
   const uv=(lx,ly)=>[Math.acos(Math.max(-1,Math.min(1,-lx)))/6.283*W2,(1-Math.acos(Math.max(-1,Math.min(1,ly)))/Math.PI)*H2];
   c.globalCompositeOperation="destination-out";
   shards.forEach(sh=>{if(sh.state==="attached")return;
@@ -1529,8 +1636,8 @@ function glBuildShards(w){
     const geo=new THREE.BufferGeometry();
     geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(verts),3));
     geo.computeVertexNormals();
-    const mat=new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(w.c1,sh.shade)).lerp(new THREE.Color(0xfff6dc),0.16),
-      roughness:0.62,clearcoat:0.22,side:THREE.DoubleSide});
+    const mat=new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(w.c1,sh.shade)).lerp(new THREE.Color(0xfff6dc),0.05),
+      roughness:0.55,clearcoat:0.35,side:THREE.DoubleSide});
     const mesh=new THREE.Mesh(geo,mat);mesh.castShadow=true;
     mesh.userData.cen=cen;
     gl.shardMeshes.push(mesh);
@@ -1595,13 +1702,16 @@ function glSync(now){
   }
   // 袋子+密封条
   const hasBag=w.pack!=="bare";
-  gl.bag.visible=hasBag;gl.seal.visible=hasBag;
+  gl.bag.visible=hasBag;gl.seal.visible=hasBag;if(!hasBag){gl.bagHi1.visible=false;gl.bagHi2.visible=false;}
   if(hasBag){
     gl.bag.position.set(bx,by+rad*0.04,0);
     gl.bag.scale.set(rad*1.13*(1+sq*0.16),rad*1.22*(1-sq*0.20),rad*0.72);
     gl.bag.rotation.z=Math.sin(now/3000)*0.015;
     gl.seal.position.set(bx,by+rad*1.22*(1-sq*0.20)-rad*0.06,rad*0.28);
     gl.seal.scale.set(rad,rad,rad);
+    gl.bagHi1.visible=gl.bagHi2.visible=true;
+    gl.bagHi1.position.set(bx-rad*0.42,by+rad*0.10,rad*0.78);gl.bagHi1.scale.set(rad,rad,1);
+    gl.bagHi2.position.set(bx+rad*0.30,by-rad*0.05,rad*0.80);gl.bagHi2.scale.set(rad,rad,1);
   }
   // 托盘+地面
   const[tx,ty]=glPos(cx,trayY()+R*0.16);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>脆皮捏捏屋 · v17 真实断裂</title>
+<title>脆皮捏捏屋 · v18 胶黏裹袋</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#1a1026;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -635,8 +635,8 @@ let AC=null,bgmTimer=null,masterOut=null;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
   if(AC&&!masterOut){ // v14 总线: 压缩器防爆音, 脆响层次再密也不刺耳
     const comp=AC.createDynamicsCompressor();
-    comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=7;comp.attack.value=0.002;comp.release.value=0.16;
-    const mg=AC.createGain();mg.gain.value=0.92;comp.connect(mg);mg.connect(AC.destination);masterOut=comp;}
+    comp.threshold.value=-20;comp.knee.value=24;comp.ratio.value=5;comp.attack.value=0.002;comp.release.value=0.16;
+    const mg=AC.createGain();mg.gain.value=0.72;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4600;lp.Q.value=0.4;comp.connect(mg);mg.connect(lp);lp.connect(AC.destination);masterOut=comp;} // v18 舒适总线
   if(AC&&AC.state==="suspended")AC.resume();return AC;}
 function audioOut(){audio();return masterOut||AC.destination;}
 function panOf(x){return x==null?0:Math.max(-0.75,Math.min(0.75,(x/W-0.5)*1.5));}
@@ -681,7 +681,7 @@ function grain(dur,freq,gain,type,delay,pan){ // v14 单颗粒: 精确调度(del
 function bagCrinkle(delay,pan,vol){ // v14 袋膜层: 塑料沙沙, 去袋则无此层(声音变闷的来源)
   const w=activeWork();if(w.pack==="bare")return;
   const v=(vol||1)*(w.pack==="bag"?1:0.55);
-  for(let i=0;i<7;i++)grain(0.02+Math.random()*0.035,2100+Math.random()*2600,0.045*v,"bandpass",(delay||0)+i*0.018+Math.random()*0.014,pan+(Math.random()-0.5)*0.3);
+  for(let i=0;i<7;i++)grain(0.035+Math.random()*0.05,1300+Math.random()*1500,0.026*v,"bandpass",(delay||0)+i*0.018+Math.random()*0.014,pan+(Math.random()-0.5)*0.3);
 }
 function updateAudio(dt,moveSpeed){
   if(!save.sound||!AC)return;ensureNoise();if(!crinkleGain)return;
@@ -705,20 +705,17 @@ function updateAudio(dt,moveSpeed){
     grain(0.05+Math.random()*0.05,300+Math.random()*420,0.06*core.wet,"lowpass");
 }
 function squishSound(w,depth){/* v3由连续引擎发声, 不再触发电子音 */}
-function crackSound(power,x){ // v14 整壳崩五层: 预应力→主咔瞬态→壳体共鸣→碎屑雨(声像散开)→次生裂+落托盘哒哒
-  if(!save.sound||!audio())return;ensureNoise();power=power||1;
+function crackSound(power,x){ // v18 胶黏裹袋: 闷软咔嚓+袋膜沙沙+湿黏分离, 碎片被袋裹住不炸开
+  if(!save.sound||!audio())return;ensureNoise();power=Math.min(1.15,power||1);
   const pan=panOf(x);
-  for(let i=0;i<4;i++)grain(0.012,3600+Math.random()*2200,0.05,"highpass",i*0.012,pan); // 预应力细裂
-  grain(0.055,4200,0.30*power,"highpass",0.045,pan);            // 主咔: 高频瞬态
-  grain(0.10,1500,0.20*power,"bandpass",0.045,pan);             // 壳体中频
-  grain(0.16,620,0.13*power,"bandpass",0.05,pan);               // 厚壳低鸣
-  bodyThump(1,x);
-  const n=Math.round(30*power);
-  for(let i=0;i<n;i++){const at=0.05+Math.pow(i/n,1.6)*0.42+Math.random()*0.03; // 碎屑雨由密到疏
-    grain(0.012+Math.random()*0.026,2400+Math.random()*3400,0.13*power*(1-i/(n+6)),"highpass",at,pan+(Math.random()-0.5)*0.9);}
-  for(let i=0;i<6;i++)grain(0.03,1100+Math.random()*900,0.07,"bandpass",0.16+i*0.07+Math.random()*0.05,pan+(Math.random()-0.5)*0.7); // 次生开裂
-  for(let i=0;i<10;i++)grain(0.016,2800+Math.random()*1600,0.045,"highpass",0.34+i*0.055+Math.random()*0.04,pan+(Math.random()-0.5)*1.0); // 碎片落托盘
-  bagCrinkle(0.04,pan,1.3);
+  grain(0.05,1500,0.10*power,"bandpass",0,pan);
+  grain(0.09,820,0.13*power,"bandpass",0.025,pan);
+  grain(0.16,420,0.09*power,"lowpass",0.04,pan);
+  bodyThump(0.55,x);
+  const n=Math.round(14*power);
+  for(let i=0;i<n;i++)grain(0.025+Math.random()*0.04,900+Math.random()*1500,0.045*power*(1-i/(n+5)),"bandpass",0.06+i*0.045+Math.random()*0.03,pan+(Math.random()-0.5)*0.5);
+  for(let i=0;i<6;i++)grain(0.09,240+Math.random()*260,0.055,"lowpass",0.10+i*0.09,pan); // 胶黏拉丝分离
+  bagCrinkle(0.02,pan,1.15);
 }
 function creakSound(stage){ // 碎前应力呻吟: 稀疏细裂声, 越接近阈值越密
   if(!save.sound||!audio())return;ensureNoise();
@@ -735,17 +732,15 @@ function bodyThump(stage,x){ // v10 feedback: 壳下内芯共鸣低频+左右声
   if(AC.createStereoPanner&&x!=null){const pan=AC.createStereoPanner();
     pan.pan.value=Math.max(-0.8,Math.min(0.8,(x/W-0.5)*1.6));g.connect(pan);out=pan;}
   o.connect(g);out.connect(audioOut());o.start(t);o.stop(t+0.24);}
-function tapCrackSound(stage,x){ // v14 每点四层: 预裂细响→主咔→壳鸣+内芯低频→碎屑雨; 越裂越密越亮, 声像随指尖
-  if(!save.sound||!audio())return;ensureNoise();bodyThump(stage,x);
+function tapCrackSound(stage,x){ // v18 每点: 袋内闷咔+细沙沙+胶黏, 舒适不刺耳
+  if(!save.sound||!audio())return;ensureNoise();bodyThump(stage*0.6,x);
   const pan=panOf(x);
-  grain(0.014,3800+stage*1600,0.06,"highpass",0,pan);                       // 预裂
-  grain(0.045,3400+stage*2000,0.24,"highpass",0.016,pan);                   // 主咔瞬态
-  grain(0.075,1350+stage*800,0.15,"bandpass",0.016,pan);                    // 壳体中频
-  grain(0.11,540+stage*260,0.08,"bandpass",0.02,pan);                       // 壳下闷响
-  const n=12+Math.round(stage*24);
-  for(let i=0;i<n;i++)grain(0.011+Math.random()*0.024,2600+Math.random()*3600,
-    0.105*(1-i/(n+5)),"highpass",0.03+Math.pow(i/n,1.5)*(0.30-stage*0.10)+Math.random()*0.02,pan+(Math.random()-0.5)*0.8);
-  bagCrinkle(0.01,pan,0.9);
+  grain(0.04,1400+stage*500,0.09,"bandpass",0,pan);
+  grain(0.08,760+stage*320,0.11,"bandpass",0.02,pan);
+  grain(0.12,380,0.06,"lowpass",0.03,pan);
+  const n=8+Math.round(stage*10);
+  for(let i=0;i<n;i++)grain(0.02+Math.random()*0.035,1000+Math.random()*1600,0.04*(1-i/(n+4)),"bandpass",0.05+i*0.04+Math.random()*0.02,pan+(Math.random()-0.5)*0.5);
+  bagCrinkle(0.01,pan,0.95);
 }
 function popSound(w,depth){ // 松手: 轻微空气回吸+粘连分离, 非电子pop
   if(!save.sound||!audio())return;ensureNoise();
@@ -770,8 +765,8 @@ function vibrate(p){if(save.vibrate===false)return;try{if(navigator.vibrate)navi
 /* ---------- 捏压 ---------- */
 function burst(x,y,n,big,wax){
   const cols=wax?["#ffffff","#ffe9c9","#f2d8a7","#ffd76e"]:["#ffd76e","#ff8fc7","#8ef0d2","#ffffff","#b7a3ff"];
-  for(let i=0;i<n;i++){const a=Math.random()*6.28,sp=(big?2.2:1.2)+Math.random()*(big?4.2:2.4);
-    particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.4,life:1,dec:0.016+Math.random()*0.02,
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,sp=(big?0.7:0.5)+Math.random()*(big?1.4:1.0); // v18 袋内胶黏: 不飞溅
+    particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.35,life:1,dec:0.016+Math.random()*0.02,
       r:2+Math.random()*(big?5:3.4),c:cols[i%cols.length],heart:!wax&&Math.random()<0.22,
       chip:!!wax,rot:Math.random()*6.28,vr:(Math.random()-0.5)*0.5});} // v14 蜡屑是带厚度的旋转小片, 不是圆点
   if(particles.length>340)particles.splice(0,particles.length-340);
@@ -811,8 +806,8 @@ function crackThreshold(w){
 function fillingSound(kind,x){ // v14 流心层与脆响错开: 爆籽噼啪/汽水嘶嘶/流心湿黏咕嘟
   if(!save.sound||!audio())return;ensureNoise();
   const pan=panOf(x);
-  if(kind==="seeds"){for(let i=0;i<24;i++)grain(0.022,850+Math.random()*1500,0.085*(1-i/34),"bandpass",0.06+i*0.024+Math.random()*0.02,pan+(Math.random()-0.5)*0.9);}
-  else if(kind==="soda"){for(let i=0;i<44;i++)grain(0.035,2800+Math.random()*2800,0.05*(1-i/60),"highpass",0.05+i*0.03+Math.random()*0.025,pan+(Math.random()-0.5)*0.6);}
+  if(kind==="seeds"){for(let i=0;i<24;i++)grain(0.035,650+Math.random()*900,0.04*(1-i/34),"bandpass",0.06+i*0.024+Math.random()*0.02,pan+(Math.random()-0.5)*0.9);}
+  else if(kind==="soda"){for(let i=0;i<44;i++)grain(0.05,1600+Math.random()*1400,0.026*(1-i/60),"bandpass",0.05+i*0.03+Math.random()*0.025,pan+(Math.random()-0.5)*0.6);}
   else{for(let i=0;i<9;i++)grain(0.11,230+Math.random()*300,0.11,"lowpass",0.07+i*0.07+Math.random()*0.04,pan+(Math.random()-0.5)*0.4);
     for(let i=0;i<5;i++)grain(0.05,520+Math.random()*380,0.05,"bandpass",0.12+i*0.11,pan);} // 湿黏分离声
 }
@@ -820,9 +815,9 @@ function spawnFillingNow(x,y,nMul){
   const w=activeWork();if(!w.kind)return;
   const fluid=w.kind==="yolk"||w.kind==="juice"||w.kind==="cream";
   const n=Math.max(2,Math.round((w.kind==="seeds"?64:w.kind==="soda"?52:30)*(nMul||1))); // v17 分批涌出
-  for(let i=0;i<n;i++){const a=Math.random()*6.283,sp=1+Math.random()*4.2;
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,sp=0.25+Math.random()*1.1; // v18 流心胶黏慢涌
     fillings.push({x:x+(Math.random()-0.5)*R*0.5,y:y+(Math.random()-0.5)*R*0.4,
-      vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2.4,r:fluid?7+Math.random()*6.5:(w.kind==="seeds"?3.0:2.0)+Math.random()*3.0,
+      vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.5,r:fluid?7+Math.random()*6.5:(w.kind==="seeds"?3.0:2.0)+Math.random()*3.0,
       c:i%3?w.fill:w.fill2,kind:w.kind,life:1,seed:Math.random(),pool:false});}
   if(fillings.length>180)fillings.splice(0,fillings.length-180);
   fillingSound(w.kind,x);
@@ -836,11 +831,11 @@ function stepFillings(dt){
       const tx=cx+(f.seed-0.5)*R*1.30, ty=floor-R*0.02+((f.seed*37)%1)*R*0.06;
       f.x+=(tx-f.x)*Math.min(1,dt*3.2);f.y+=(ty-f.y)*Math.min(1,dt*5);
       f.r=Math.min(17,f.r*(1+dt*0.55));f.vx*=0.8;f.vy=0;f.life-=dt*0.030;return;}
-    f.vy+=dt*(f.kind==="soda"?-3:20);f.x+=f.vx;f.y+=f.vy;
+    f.vy+=dt*(f.kind==="soda"?-2:8);f.vx*=Math.pow(0.12,dt);f.vy*=Math.pow(0.35,dt);f.x+=f.vx;f.y+=f.vy; // v18 胶黏阻尼
     if(f.kind==="soda"){f.x+=Math.sin(performance.now()/180+f.seed*9)*0.7;f.life-=dt*0.22;}
     else if(f.y>floor-f.r*0.4){f.y=floor-f.r*0.4;
       if(fluid){f.pool=true;f.vy=0;} // 落地即摊成池
-      else if(Math.abs(f.vy)>2.2){f.vy*=-0.48;f.vx*=0.72;
+      else if(Math.abs(f.vy)>2.2){f.vy*=-0.14;f.vx*=0.45;
         if(save.sound&&AC&&Math.random()<0.35)grain(0.02,1100+Math.random()*900,0.04,"bandpass");}
       else{f.vy=0;f.vx*=0.86;f.life-=dt*0.045;}}
     if(f.x<cx-R*0.92){f.x=cx-R*0.92;f.vx=Math.abs(f.vx)*0.45;}
@@ -851,9 +846,9 @@ function stepFillings(dt){
 function spawnLeak(x,y,n){ // v9裂开先渗流心: 从指尖裂口冒出, 不等全碎
   const w=activeWork();if(!w.kind)return;
   const fluid=w.kind==="yolk"||w.kind==="juice"||w.kind==="cream";
-  for(let i=0;i<(n||10);i++){const a=Math.random()*6.283,sp=0.6+Math.random()*2.2;
+  for(let i=0;i<(n||10);i++){const a=Math.random()*6.283,sp=0.2+Math.random()*0.8;
     fillings.push({x:x+(Math.random()-0.5)*R*0.22,y:y+(Math.random()-0.5)*R*0.18,
-      vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.2,r:fluid?6+Math.random()*5:(w.kind==="seeds"?2.9:1.9)+Math.random()*2.8,
+      vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.25,r:fluid?6+Math.random()*5:(w.kind==="seeds"?2.9:1.9)+Math.random()*2.8,
       c:i%3?w.fill:w.fill2,kind:w.kind,life:1,seed:Math.random(),pool:false});}
   if(fillings.length>220)fillings.splice(0,fillings.length-220);
 }
@@ -876,12 +871,12 @@ function spawnFilling(x,y){ // v17 材质分化涌出时序: 流心黏稠慢涌�
 function knockSound(x){ // v17 敲壳咚咚: 空腔共鸣, 按下先听见壳是脆的
   if(!save.sound||!audio())return;ensureNoise();const pan=panOf(x),t=AC.currentTime;
   const o=AC.createOscillator(),g=AC.createGain();o.type="sine";
-  o.frequency.setValueAtTime(620*TEMPS[tempMode].bright,t);
+  o.frequency.setValueAtTime(430*TEMPS[tempMode].bright,t);
   o.frequency.exponentialRampToValueAtTime(310,t+0.09);
-  g.gain.setValueAtTime(0.11,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
+  g.gain.setValueAtTime(0.055,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
   let out=g;if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=pan;g.connect(pn);out=pn;}
   o.connect(g);out.connect(audioOut());o.start(t);o.stop(t+0.15);
-  grain(0.03,2400*TEMPS[tempMode].bright,0.05,"bandpass",0,pan); // 指尖触壳细响
+  grain(0.04,1500*TEMPS[tempMode].bright,0.028,"bandpass",0,pan); // 指尖触壳细响
   bagCrinkle(0,pan,0.5);
 }
 function genPlates(x,y){ // v17 Voronoi式板片网络: 5-9块不规则板, T/Y交汇, 不是放射蜘蛛网
@@ -907,8 +902,8 @@ function genPlates(x,y){ // v17 Voronoi式板片网络: 5-9块不规则板, T/Y�
   if(crackLines.length>70)crackLines.splice(0,crackLines.length-70);
 }
 function stepFx(dt){ // v17 张口+板片翘起: 裂后间隙张开, 板片按距离先后翘
-  aperture=Math.min(1,aperture+dt*5.2);
-  plates.forEach(pl=>{if(aperture>pl.delay)pl.lift=Math.min(1,pl.lift+dt*3.4);});
+  aperture=Math.min(1,aperture+dt*2.1); // v18 裂口被袋裹住慢慢张
+  plates.forEach(pl=>{if(aperture>pl.delay)pl.lift=Math.min(1,pl.lift+dt*1.5);});
   if(pressFx&&!pressFx.snapped){pressFx.p=Math.min(1,(performance.now()-pressFx.t0)/TEMPS[tempMode].snapMs);}
 }
 function drawCraze(){ // v17 碎前细纹泛白: 指尖周围白色发丝纹(craze), 零张口
@@ -968,10 +963,10 @@ function peelAt(x,y,dx,dy){ // v17 剥壳手势: 沿壳滑动整片掀下, 方�
     if(Math.hypot(cx+sh.cx*R-x,cy+sh.cy*R-y)>R*0.85)return;
     sh.state="lifting";sh.delay=i*0.035;sh.liftT=0;hit++;
     sh.x=cx+sh.cx*R;sh.y=cy+sh.cy*R;
-    sh.vx=dx*0.045+(Math.random()-0.5)*1.6;sh.vy=dy*0.045-2.2-Math.random()*1.8;
+    sh.vx=dx*0.018+(Math.random()-0.5)*0.5;sh.vy=dy*0.018-0.5-Math.random()*0.5; sh.stuck=Math.random()<0.45;
     sh.rot=0;sh.vr=(Math.random()-0.5)*0.7;});
   if(hit){crackStage=Math.max(crackStage,0.5);shellStress=Math.max(shellStress,0.5);
-    genPlates(x,y);tapCrackSound(0.6,x);vibrate([18,14,26]);shake=Math.max(shake,5);
+    genPlates(x,y);tapCrackSound(0.6,x);vibrate(10);shake=Math.max(shake,1.2);
     spawnLeak(x,y,8);
     floaters.push({x,y:y-R*0.4,txt:"剥壳！",life:0.85,big:false});
     if(screen==="play")setHint("整片掀下来了——再滑剥更多，或按住捏碎",2600);}
@@ -982,53 +977,59 @@ function breakWax(x,y){
   if(waxBroken)return;
   waxBroken=true;crackStage=1;shellStress=0;
   save.crushed=(save.crushed||0)+1;crushStreak=(performance.now()-(window._lastCrushAt||0)<20000)?crushStreak+1:1;window._lastCrushAt=performance.now();persist();
-  crackSound(1.7,x);spawnFilling(x,y);spawnLeak(x,y,16);vibrate([40,24,60,24,36]);shake=Math.max(shake,14);hitStopUntil=performance.now()+75;pulseAt=performance.now();pulseAmp=0.055;
+  crackSound(1.05,x);spawnFilling(x,y);spawnLeak(x,y,10);for(let k=0;k<9;k++)strands.push({x:x+(Math.random()-0.5)*R*0.7,y:y+(Math.random()-0.5)*R*0.5,tx:x+(Math.random()-0.5)*R*0.9,ty:y+R*(0.25+Math.random()*0.5),life:1});vibrate([14,30,18]);shake=Math.max(shake,2.2);hitStopUntil=performance.now()+14;pulseAt=performance.now();pulseAmp=0.022;
   if(foodMode&&current&&current.foodId&&!save.atlas[current.foodId]){
     save.atlas[current.foodId]=Date.now();persist();refreshToolBar();
     setTimeout(()=>toast("图鉴点亮："+current.name+"（"+Object.keys(save.atlas).length+"/"+FOODS.length+"）"),650);}
   onCrushV12();
   rings.push({x,y,r:R*0.3,a:0.95});rings.push({x,y,r:R*0.16,a:0.8});
-  burst(x,y,44,true,true);
+  burst(x,y,18,true,true);
   if(!shards.length)genShards();
   let flown=0;
   shards.forEach(sh=>{
     if(sh.state!=="attached")return;
-    if(Math.random()<0.05){sh.state="patch";return;} // v15整壳崩: 只留极少残壳
+    if(Math.random()<0.14){sh.state="patch";return;} // v18 多留残壳黏在芯上
     sh.state="lifting";sh.delay=Math.hypot(cx+sh.cx*R-x,cy+sh.cy*R-y)/R*0.20+Math.random()*0.06;sh.liftT=0;flown++; // v17 按距离先后剥落, 不是同帧全飞
     sh.x=cx+sh.cx*R;sh.y=cy+sh.cy*R;
     const dx=sh.x-x,dy=sh.y-y,d=Math.hypot(dx,dy)||1;
-    const power=(1.8+Math.random()*3.6)*(0.7+ (sh.scale||1)*0.35);
-    sh.vx=(dx/d*power+(Math.random()-0.5)*1.8)*0.72; // v7碎片留在袋内: 水平飞溅收敛
-    sh.vy=dy/d*power-2.6-Math.random()*2.6;
-    sh.rot=0;sh.vr=(Math.random()-0.5)*0.55;
+    const power=(0.35+Math.random()*0.9)*(0.7+(sh.scale||1)*0.35); sh.stuck=Math.random()<0.5; // v18 半数碎片黏袋壁慢慢滑
+    sh.vx=(dx/d*power+(Math.random()-0.5)*0.5)*0.6;
+    sh.vy=dy/d*power-0.4-Math.random()*0.7;
+    sh.rot=0;sh.vr=(Math.random()-0.5)*0.16;
   });
-  genPlates(x,y); // v17 整壳崩也留板片张口露芯
-  floaters.push({x:cx,y:cy-R*0.66,txt:"咔嚓！捏碎了"+(crushStreak>1?" ×"+crushStreak+"连碎":""),life:1.25,big:true});
+  genPlates(x,y);
+  floaters.push({x:cx,y:cy-R*0.66,txt:"咔…裹住了，捏开了"+(crushStreak>1?" ×"+crushStreak+"连碎":""),life:1.25,big:true});
   $("makerRewaxBtn").classList.remove("hidden");$("homeRewaxBtn").classList.remove("hidden");
   if(screen==="play")setHint(foodMode?"碎了！重捏或下一个 →":"碎了！碎片还能碾渣",3400);
   ["rewaxBtn2","nextBtn"].forEach(id=>{const b=$(id);if(b)b.classList.add("pulse");});
   if(screen==="home"){updateHomeStat();setTimeout(()=>{if(screen==="home")rewax(true);},5200);}
   /*飘字已播报, 不再toast重复*/
 }
-function stepShards(dt){
+function stepShards(dt){ // v18 胶黏裹袋物理: 碎片黏袋壁慢滑/胶黏阻尼慢落/落地不弹
   const floor=trayY();
   shards.forEach(sh=>{
-    if(sh.state==="lifting"){sh.liftT=(sh.liftT||0)+dt; // v17 翘起停顿后才脱落
-      sh.y-=dt*R*0.35;sh.rot+=(sh.vr||0)*dt*2;
-      if(sh.liftT>=(sh.delay||0))sh.state="flying";return;}
+    if(sh.state==="lifting"){sh.liftT=(sh.liftT||0)+dt;
+      sh.y-=dt*R*0.10;sh.rot+=(sh.vr||0)*dt;
+      if(sh.liftT>=(sh.delay||0))sh.state=sh.stuck?"stuck":"flying";return;}
+    if(sh.state==="stuck"){ // 黏在袋内壁: 沿壁慢慢滑下, 偶尔被流心带松
+      sh.y+=dt*R*(0.10+sh.seed*0.12);sh.x+=(cx-sh.x)*dt*0.25;sh.rot+=(sh.vr||0)*dt*0.4;
+      const rest=floor-Math.abs(Math.sin(sh.seed*9))*R*0.10-6;
+      if(sh.y>=rest){sh.y=rest;sh.state="pile";sh.vx=0;sh.vy=0;sh.vr=0;}
+      else if(Math.random()<dt*0.10){sh.state="flying";sh.vy=0.4;sh.vx=(Math.random()-0.5)*0.4;}
+      return;}
     if(sh.state!=="flying")return;
-    sh.vy+=dt*22;sh.x+=sh.vx;sh.y+=sh.vy;sh.rot+=sh.vr;
+    sh.vy+=dt*7.5;sh.vx*=Math.pow(0.10,dt);sh.vy*=Math.pow(0.42,dt); // 胶黏阻尼: 慢飘慢落
+    sh.vy=Math.min(sh.vy,2.0);sh.vx=Math.max(-1.2,Math.min(1.2,sh.vx));sh.x+=sh.vx;sh.y+=sh.vy;sh.rot+=sh.vr*0.5;
     const rest=floor-Math.abs(Math.sin(sh.seed*9))*R*0.10-(sh.crumb?2:6);
     if(sh.y>rest&&sh.vy>0){
       sh.y=rest;
-      if(Math.abs(sh.vy)>2.4){sh.vy*=-0.32;sh.vx*=0.55;sh.vr*=0.4;
-        if(save.sound&&AC&&Math.random()<0.55)grain(0.018,2600+Math.random()*1800,0.04,"highpass",0,panOf(sh.x)); // v14 落盘哒哒带声像
-        if(Math.random()<0.5)burst(sh.x,rest,3,false,true);}
+      if(Math.abs(sh.vy)>2.6){sh.vy*=-0.10;sh.vx*=0.4;sh.vr*=0.3;
+        if(save.sound&&AC&&Math.random()<0.3)grain(0.03,900+Math.random()*700,0.02,"bandpass",0,panOf(sh.x));}
       else{sh.state="pile";sh.vy=0;sh.vx=0;sh.vr=0;}
     }
-    if(sh.x<cx-R*0.90){sh.x=cx-R*0.90;sh.vx=Math.abs(sh.vx)*0.35;}
-    if(sh.x>cx+R*0.90){sh.x=cx+R*0.90;sh.vx=-Math.abs(sh.vx)*0.35;}
-    if(sh.y<cy-R*1.02){sh.y=cy-R*1.02;sh.vy=Math.abs(sh.vy)*0.4;} // v7碎片钳制在袋/托盘范围
+    if(sh.x<cx-R*0.88){sh.x=cx-R*0.88;sh.vx=Math.abs(sh.vx)*0.2;sh.state="stuck";}
+    if(sh.x>cx+R*0.88){sh.x=cx+R*0.88;sh.vx=-Math.abs(sh.vx)*0.2;sh.state="stuck";}
+    if(sh.y<cy-R*1.0){sh.y=cy-R*1.0;sh.vy=Math.abs(sh.vy)*0.2;}
   });
 }
 function crushPileAt(x,y){
@@ -1038,11 +1039,11 @@ function crushPileAt(x,y){
     if(sh.state!=="pile"||sh.crumb>=2)return;
     if(Math.hypot(sh.x-x,sh.y-y)<R*0.34){
       sh.crumb++;sh.scale*=0.62;hit++;
-      sh.state="flying";sh.vy=-1.6-Math.random()*1.6;sh.vx=(Math.random()-0.5)*3;sh.vr=(Math.random()-0.5)*0.7;
-      burst(sh.x,sh.y,7,false,true);
+      sh.state="flying";sh.stuck=false;sh.vy=-0.5-Math.random()*0.6;sh.vx=(Math.random()-0.5)*1.0;sh.vr=(Math.random()-0.5)*0.25;
+      burst(sh.x,sh.y,3,false,true);
     }
   });
-  if(hit){crackSound();vibrate(16);shake=Math.max(shake,2.5);
+  if(hit){crackSound(0.6);vibrate(8);shake=Math.max(shake,0.8);
     floaters.push({x,y:y-26,txt:"碾成蜡渣！",life:0.9,big:false});}
   return hit;
 }
@@ -1052,7 +1053,7 @@ function registerSqueeze(depth,x,y,rawDepth){
   sessionSqueeze++;save.totalSqueeze++;persist();if(screen==="home")updateHomeStat();
   if(depth>0.8)burst(x,y,8,false);
   if(combo>=5)floaters.push({x:x+(Math.random()*40-20),y:y-34,txt:"连捏 ×"+combo,life:1,big:combo>=10});
-  if(depth>0.82)shake=Math.max(shake,5);
+  if(depth>0.82)shake=Math.max(shake,1.4);
   // v4: 捏碎只走应力累积路径, 保证裂纹蔓延可见
 }
 
@@ -1067,7 +1068,7 @@ function tapCrush(x,y){
   crackStage=shellStress;crackOx=x;crackOy=y;
   const taps=Math.round(shellStress*need);
   const last=taps>=need;
-  hitStopUntil=performance.now()+(last?75:48);pulseAt=performance.now();pulseAmp=last?0.055:0.038; // v15 顿帧+脉冲与脆响同帧
+  hitStopUntil=performance.now()+(last?14:8);pulseAt=performance.now();pulseAmp=last?0.022:0.015; // v18 无顿帧暴力感 // v15 顿帧+脉冲与脆响同帧
   // ① 点哪碎哪: 离指尖最近的整壳碎片当场崩落飞托盘(末点留给整壳崩)
   let chipped=0;
   if(!last){
@@ -1078,8 +1079,8 @@ function tapCrush(x,y){
       sh.state="lifting";sh.delay=Math.hypot(cx+sh.cx*R-x,cy+sh.cy*R-y)/R*0.16+Math.random()*0.05;sh.liftT=0;chipped++; // v17 先翘后落
       sh.x=cx+sh.cx*R;sh.y=cy+sh.cy*R;
       const dx=sh.x-x,dy=sh.y-y,d=Math.hypot(dx,dy)||1;
-      sh.vx=(dx/d*(1.6+Math.random()*2.4)+(Math.random()-0.5)*1.6)*0.72;
-      sh.vy=dy/d*2.2-2.4-Math.random()*2.2;sh.rot=0;sh.vr=(Math.random()-0.5)*0.6;});
+      sh.vx=(dx/d*(0.35+Math.random()*0.8)+(Math.random()-0.5)*0.5)*0.6; sh.stuck=Math.random()<0.5;
+      sh.vy=dy/d*0.7-0.4-Math.random()*0.7;sh.rot=0;sh.vr=(Math.random()-0.5)*0.18;});
   }
   // ② v17 板片网络贯穿裂: 一帧全长(T/Y交汇), 张口翘起, 非放射蜘蛛网
   genPlates(x,y);
@@ -1088,13 +1089,13 @@ function tapCrush(x,y){
   // ④ 脆响+震动+形变四件套同步
   tapCrackSound(crackStage,x);
   dents.push({pid:-Date.now(),x,y,depth:0.55+crackStage*0.4,peak:0.55+crackStage*0.4,age:0,held:false});
-  squashV+=2.2+crackStage*1.6;shake=Math.max(shake,7+crackStage*9);vibrate(Math.round(34+crackStage*46));
-  rings.push({x,y,r:R*0.24,a:0.95});rings.push({x,y,r:R*0.12,a:0.75});burst(x,y,34,false,true);
+  squashV+=0.9+crackStage*0.7;shake=Math.max(shake,1.0+crackStage*1.4);vibrate(Math.round(10+crackStage*12)); // v18 轻震
+  rings.push({x,y,r:R*0.18,a:0.45});burst(x,y,12,false,true);
   if(last){breakWax(x,y);}
   else{
-    const words=["咔！","咔嚓！","脆响！","裂开了！"];
+    const words=["咔…","沙沙…","黏开了…","裹着碎…"];
     floaters.push({x,y:y-R*0.42,txt:words[Math.min(words.length-1,taps-1)],life:0.95,big:false});
-    if(screen==="play")setHint("咔！崩"+chipped+"片 "+taps+"/"+need+" 再点一下",2600);}
+    if(screen==="play")setHint("咔…袋里裹着碎 "+taps+"/"+need+" 再轻轻点",2600);}
   return true;
 }
 addEventListener("pointerdown",e=>{
@@ -1416,7 +1417,7 @@ function drawShell(w,sq){
 }
 function drawPile(w){
   const floor=trayY(),layers=w.layers||2;
-  if(!shards.some(sh=>sh.state==="flying"||sh.state==="pile"||sh.state==="lifting"))return; // 完好时不露托盘弧线
+  if(!shards.some(sh=>sh.state==="flying"||sh.state==="pile"||sh.state==="lifting"||sh.state==="stuck"))return; // 完好时不露托盘弧线
   ctx.save();
   // 托盘: 内凹阴影+ rim 高光, 碎片坐在盘里不是飘在卡上
   ctx.fillStyle="rgba(146,96,52,.16)";ctx.strokeStyle="rgba(146,96,52,.45)";ctx.lineWidth=2;
@@ -1425,7 +1426,7 @@ function drawPile(w){
   ctx.beginPath();ctx.ellipse(cx,floor+R*0.085,R*1.02,R*0.185,0,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
   ctx.fillStyle="#8a6a42";ctx.font="700 "+Math.max(10,R*0.10)+"px 'PingFang SC',sans-serif";ctx.textAlign="center";
   if(waxBroken)ctx.fillText("碎蜡托盘 · 点一点碾成蜡渣",cx,floor+R*0.36);
-  const list=shards.filter(sh=>sh.state==="flying"||sh.state==="pile"||sh.state==="lifting")
+  const list=shards.filter(sh=>sh.state==="flying"||sh.state==="pile"||sh.state==="lifting"||sh.state==="stuck")
     .sort((a,b)=>a.y-b.y); // v14 按y排序: 近的压远的, 堆叠有层次
   list.forEach(sh=>{
     const sc=sh.scale*(sh.sz||1)*0.44; // v15 碎片更小

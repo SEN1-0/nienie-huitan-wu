@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>捏捏回弹屋 · v15 学到位捏碎</title>
+<title>脆皮捏捏屋 · v16 点哪碎哪</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#1a1026;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -250,9 +250,9 @@ input[type=text]:focus,textarea:focus{border-color:#14532d}
 
 <!-- 主页 -->
 <section id="homeScr" class="screen">
-  <h1>捏捏回弹屋</h1>
-  <div class="sub">人人做捏捏 · 捏碎它 · 晒上广场</div>
-  <div class="hook">🎧 戴耳机听咔嚓 · 点哪碎哪 · 24款图鉴</div>
+  <h1>脆皮捏捏屋</h1>
+  <div class="sub">脆皮蜡壳 · 点哪碎哪 · 碎了再捏一颗</div>
+  <div class="hook">🎧 戴耳机听咔嚓 · 一点崩一片 · 24款图鉴</div>
   <button id="themeBtn"></button>
   <div class="spacer"></div>
   <button id="creatorBtn"></button>
@@ -279,7 +279,7 @@ input[type=text]:focus,textarea:focus{border-color:#14532d}
   <div style="height:21.5vh;flex:none;width:100%"></div>
   <div class="scroll" id="makerScroll">
     <div id="makerTheme"></div>
-    <div class="sec">① 选内芯材料 <span>决定软硬 · 回弹 · 音效</span></div>
+    <div class="sec">① 选内芯材料 <span>决定流心 · 爆浆 · 音效</span></div>
     <div class="chips" id="coreChips"></div>
     <div class="sec">② 造型塑形</div>
     <div class="chips" id="shapeChips"></div>
@@ -288,7 +288,7 @@ input[type=text]:focus,textarea:focus{border-color:#14532d}
     <div class="colorRow" style="margin-top:10px">
       <span>主色</span><input type="color" id="color1"><span>渐变色</span><input type="color" id="color2">
     </div>
-    <div class="sec">④ 表面工艺</div>
+    <div class="sec">④ 脆壳工艺 <span>全是脆皮蜡壳 · 只是光泽不同</span></div>
     <div class="chips" id="surfaceChips"></div>
     <div id="waxRow">
       <div class="sec">蜡配比 <span>大豆蜡 : 白蜂蜡</span></div>
@@ -301,9 +301,9 @@ input[type=text]:focus,textarea:focus{border-color:#14532d}
     <div class="sec">⑥ 表情 · 配饰</div>
     <div class="chips" id="faceChips"></div>
     <div class="chips" id="accChips" style="margin-top:8px"></div>
-    <div class="sec">⑦ 手感微调</div>
+    <div class="sec">⑦ 碎感微调</div>
     <div class="sliderRow"><label>软硬度</label><input type="range" id="softRange" min="0" max="100" value="60"><output id="softOut"></output></div>
-    <div class="sliderRow"><label>回弹速度</label><input type="range" id="rebRange" min="0" max="100" value="40"><output id="rebOut"></output></div>
+    <div class="sliderRow" style="display:none"><label>碎感</label><input type="range" id="rebRange" min="0" max="100" value="40"><output id="rebOut"></output></div>
     <div class="feelTag" id="feelTag"></div>
     <div class="recipeCard" id="recipeCard"><div class="rt">🧪 配方预告 · 改配方实时变</div><div id="recipeBars"></div></div>
     <div class="sec">⑧ 给它起个名字</div>
@@ -312,7 +312,7 @@ input[type=text]:focus,textarea:focus{border-color:#14532d}
       <button class="btn pink" id="saveBtn">发布到作品墙+广场</button>
       <button class="btn" id="testBtn">先捏捏看</button>
     </div>
-    <small class="note">预览区可以直接按住捏，试手感再保存</small>
+    <small class="note">预览区点一下碎一下，试脆度再保存</small>
   </div>
 </section>
 
@@ -347,7 +347,7 @@ input[type=text]:focus,textarea:focus{border-color:#14532d}
   </div>
 </div>
 <div id="playBar" class="hidden">
-  <div id="hint">按住中心用力捏——脆皮崩碎、流心爆籽</div>
+  <div id="hint">点它——脆皮崩碎、流心爆籽</div>
   <div class="toolBar" id="toolBar">
     <button class="toolBtn" id="bagBtn">去袋<small>隔袋捏</small></button>
     <button class="toolBtn" id="thickBtn">加厚<small>2层壳</small></button>
@@ -421,17 +421,17 @@ addEventListener("resize",resize);
    GitHub工具评估: Verly.js/verlet-js(MIT)仅粒子约束无黏弹性, PressureSoftBody依赖p5许可未明,
    three.js/WebGPU软体体积过大 -> 融合压力模型(面积守恒)+形状匹配思想自研轻量黏弹性) */
 const CORES={
- pu:   {name:"PU慢回弹海绵",desc:"深陷慢回弹 · 5秒慢慢涨回",sink:1.18,reb:0.35,sound:"pu",vib:10,tau:1.9,zeta:1.35,attack:2.6,creep:0.25,wet:0.15,crinkle:0.8,stick:0.1},
- silicone:{name:"食品级AB硅胶",desc:"Q弹湿软 · 手作主流",sink:0.95,reb:0.65,sound:"silicone",vib:14,tau:0.34,zeta:0.32,attack:9,creep:0.02,wet:0.55,crinkle:0.25,stick:0.35},
- maltose:{name:"TPR麦芽糖凝胶",desc:"爆浆湿软 · 黏糯拉丝留痕",sink:1.28,reb:0.22,sound:"maltose",vib:8,tau:2.6,zeta:1.6,attack:1.9,creep:0.55,wet:0.95,crinkle:0.1,stick:0.95},
- clay: {name:"超轻黏土内芯",desc:"易塑形 · 配脆皮蜡壳",sink:0.66,reb:0.45,sound:"clay",vib:12,tau:0.9,zeta:1.05,attack:5,creep:0.7,wet:0.2,crinkle:0.45,stick:0.2},
- sponge:{name:"普通海绵",desc:"轻飘快回弹 · 立刻弹回",sink:0.88,reb:1.0,sound:"sponge",vib:6,tau:0.13,zeta:0.22,attack:14,creep:0.0,wet:0.05,crinkle:1.0,stick:0.05}
+ pu:   {name:"软糯奶芯",desc:"壳碎后软糯 · 流心感强",sink:1.18,reb:0.35,sound:"pu",vib:10,tau:1.9,zeta:1.35,attack:2.6,creep:0.25,wet:0.15,crinkle:0.8,stick:0.1},
+ silicone:{name:"爆珠凝胶芯",desc:"湿润爆籽 · 碎后噼啪",sink:0.95,reb:0.65,sound:"silicone",vib:14,tau:0.34,zeta:0.32,attack:9,creep:0.02,wet:0.55,crinkle:0.25,stick:0.35},
+ maltose:{name:"麦芽糖流心芯",desc:"爆浆拉丝 · 碎后涌出",sink:1.28,reb:0.22,sound:"maltose",vib:8,tau:2.6,zeta:1.6,attack:1.9,creep:0.55,wet:0.95,crinkle:0.1,stick:0.95},
+ clay: {name:"超轻黏土芯",desc:"经典脆皮捏捏内芯",sink:0.66,reb:0.45,sound:"clay",vib:12,tau:0.9,zeta:1.05,attack:5,creep:0.7,wet:0.2,crinkle:0.45,stick:0.2},
+ sponge:{name:"酥脆饼芯",desc:"碎片细密 · 咔嚓声密",sink:0.88,reb:1.0,sound:"sponge",vib:6,tau:0.13,zeta:0.22,attack:14,creep:0.0,wet:0.05,crinkle:1.0,stick:0.05}
 };
 const SURFACES={
- flock:{name:"植绒粉感",desc:"雾面绒感 · 不粘手"},
- gloss:{name:"光面",desc:"Q弹顺滑 · 反馈直接"},
+ flock:{name:"哑光脆壳",desc:"雾面蜡壳 · 碎声闷脆"},
+ gloss:{name:"亮面脆壳",desc:"油亮蜡壳 · 碎声清亮"},
  wax:  {name:"脆皮蜡壳",desc:"大豆蜡+白蜂蜡 · 捏碎咔嚓响"},
- jelly:{name:"果冻蜡",desc:"透明果冻感 · 透光"}
+ jelly:{name:"透明脆壳",desc:"透光蜡壳 · 看见流心"}
 };
 const WAXRATIOS={"8:2":{name:"8:2 偏脆",desc:"脆响最强 · 易裂",crackAt:0.55},
  "7:3":{name:"7:3 经典",desc:"脆度适中 · 不易翻车",crackAt:0.70},
@@ -450,11 +450,11 @@ const PALETTES=[["#ffffff","#cfe4ff"],["#ffd9e8","#ff9ec4"],["#fff6e3","#f2d8a7"
 function defaultWork(){return{name:"",core:"clay",shape:"bun",c1:"#fff6e3",c2:"#f2d8a7",surface:"wax",
  wax:"7:3",layers:2,pack:"bag",face:"happy",acc:"none",soft:60,reb:40};}
 const PRESETS=[
- {id:"ex1",name:"奶油慢回弹包",author:"示例",core:"pu",shape:"bun",c1:"#fff6e3",c2:"#f2d8a7",surface:"wax",wax:"7:3",layers:2,pack:"bag",face:"happy",acc:"flower",soft:78,reb:22,likes:128,ratingSum:231,ratingCount:52,shuangSum:4524,created:1},
+ {id:"ex1",name:"奶油脆皮包",author:"示例",core:"pu",shape:"bun",c1:"#fff6e3",c2:"#f2d8a7",surface:"wax",wax:"7:3",layers:2,pack:"bag",face:"happy",acc:"flower",soft:78,reb:22,likes:128,ratingSum:231,ratingCount:52,shuangSum:4524,created:1},
  {id:"ex2",name:"脆皮咔嚓桃",author:"示例",core:"clay",shape:"peach",c1:"#ffe0d1",c2:"#ff9d7a",surface:"wax",wax:"8:2",layers:1,pack:"bag",face:"wow",acc:"none",soft:45,reb:40,likes:196,ratingSum:268,ratingCount:57,shuangSum:5130,created:2},
  {id:"ex3",name:"爆浆麦芽糖爪",author:"示例",core:"maltose",shape:"paw",c1:"#ffd9e8",c2:"#ff9ec4",surface:"wax",wax:"6:4",layers:3,pack:"bag",face:"squint",acc:"bow",soft:88,reb:15,likes:164,ratingSum:240,ratingCount:54,shuangSum:4806,created:3},
  {id:"ex4",name:"果冻透光星",author:"示例",core:"silicone",shape:"star",c1:"#b8f4e3",c2:"#4fd8b0",surface:"jelly",wax:"7:3",pack:"film",face:"cool",acc:"starclip",soft:62,reb:58,likes:87,ratingSum:176,ratingCount:41,shuangSum:3444,created:4},
- {id:"ex5",name:"云朵快弹团",author:"示例",core:"sponge",shape:"cloud",c1:"#ffffff",c2:"#cfe4ff",surface:"flock",wax:"7:3",pack:"bare",face:"sleepy",acc:"hat",soft:70,reb:92,likes:59,ratingSum:148,ratingCount:38,shuangSum:2774,created:5},
+ {id:"ex5",name:"云朵脆皮团",author:"示例",core:"sponge",shape:"cloud",c1:"#ffffff",c2:"#cfe4ff",surface:"flock",wax:"7:3",pack:"bare",face:"sleepy",acc:"hat",soft:70,reb:92,likes:59,ratingSum:148,ratingCount:38,shuangSum:2774,created:5},
  {id:"ex6",name:"经典脆皮包子",author:"示例",core:"clay",shape:"bun",c1:"#ffffff",c2:"#ffd9e8",surface:"wax",wax:"7:3",layers:2,pack:"bag",face:"happy",acc:"none",soft:50,reb:38,likes:143,ratingSum:215,ratingCount:49,shuangSum:4214,created:6}
 ];
 
@@ -510,15 +510,15 @@ const THEMES=[
   recipe:{core:"maltose",shape:"paw",c1:"#ffd9e8",c2:"#ff9ec4",surface:"wax",wax:"6:4",layers:3,pack:"bag",face:"wow",acc:"bow",soft:88,reb:15}},
  {id:"crisp",name:"脆皮日",emoji:"⚡",desc:"8:2薄脆一层壳，咔嚓声拉满",suggest:"咔嚓脆脆包",
   recipe:{core:"clay",shape:"bun",c1:"#fff6e3",c2:"#f2d8a7",surface:"wax",wax:"8:2",layers:1,pack:"bag",face:"squint",acc:"none",soft:48,reb:42}},
- {id:"heal",name:"治愈日",emoji:"🌿",desc:"PU慢回弹深陷下去，慢慢涨回来",suggest:"慢慢回来的云",
+ {id:"heal",name:"奶芯日",emoji:"🌿",desc:"软糯奶芯+经典蜡壳，碎开奶香流心",suggest:"奶芯脆脆云",
   recipe:{core:"pu",shape:"cloud",c1:"#ffffff",c2:"#cfe4ff",surface:"wax",wax:"7:3",layers:2,pack:"bag",face:"sleepy",acc:"flower",soft:82,reb:16}},
  {id:"seeds",name:"爆籽日",emoji:"🍇",desc:"硅胶Q弹+薄脆壳，捏出噼啪爆籽感",suggest:"噼啪爆籽团",
   recipe:{core:"silicone",shape:"berry",c1:"#ffb3c6",c2:"#e63950",surface:"wax",wax:"8:2",layers:2,pack:"bag",face:"happy",acc:"starclip",soft:66,reb:58}},
- {id:"jelly",name:"果冻日",emoji:"🍮",desc:"果冻蜡透光，不碎壳、纯Q弹",suggest:"透光小果冻",
+ {id:"jelly",name:"果冻日",emoji:"🍮",desc:"透明脆壳透光，点碎看流心涌出",suggest:"透光脆果冻",
   recipe:{core:"silicone",shape:"jelly",c1:"#b8f4e3",c2:"#4fd8b0",surface:"jelly",wax:"7:3",layers:2,pack:"film",face:"cool",acc:"none",soft:64,reb:62}},
  {id:"thick",name:"厚壳挑战日",emoji:"🧱",desc:"6:4三层厚壳，谁能一捏大块崩",suggest:"厚壳大崩包",
   recipe:{core:"clay",shape:"egg",c1:"#fff3b0",c2:"#ffb703",surface:"wax",wax:"6:4",layers:3,pack:"bag",face:"wow",acc:"hat",soft:55,reb:34}},
- {id:"flock",name:"绒绒日",emoji:"🧸",desc:"植绒粉感不粘手，软乎乎慢捏",suggest:"绒绒小桃子",
+ {id:"flock",name:"哑光日",emoji:"🧸",desc:"哑光脆壳闷脆响，碎片大块崩",suggest:"哑光脆桃子",
   recipe:{core:"pu",shape:"peach",c1:"#ffe0d1",c2:"#ff9d7a",surface:"flock",wax:"7:3",layers:2,pack:"bare",face:"happy",acc:"bow",soft:76,reb:24}}
 ];
 function todayTheme(now){
@@ -554,22 +554,22 @@ function creatorInfo(){
 function recipeScores(w){
   const core=CORES[w.core];
   const ratioBase={"8:2":92,"7:3":74,"6:4":52}[w.wax||"7:3"];
-  let crisp=w.surface==="wax"?ratioBase-(w.layers||2)*7+6:w.surface==="jelly"?18:10;
+  let crisp=ratioBase-(w.layers||2)*7+6+(w.surface==="gloss"?4:w.surface==="jelly"?-4:0);
   let burst=Math.round(core.wet*62+core.stick*26+(w.soft-50)*0.28+(w.kind?14:0));
   let rebound=Math.round(Math.max(4,Math.min(98,(core.reb*(0.35+w.reb/100*1.15))*72)));
-  let sound=Math.round(core.crinkle*34+(w.surface==="wax"?ratioBase*0.42:8)+(w.pack==="bag"?22:w.pack==="film"?12:4));
+  let sound=Math.round(core.crinkle*34+ratioBase*0.42+(w.pack==="bag"?22:w.pack==="film"?12:4));
   const cl=v=>Math.max(3,Math.min(99,Math.round(v)));
-  return[["脆度",cl(crisp)],["爆浆感",cl(burst)],["回弹",cl(rebound)],["声音",cl(sound)]];
+  return[["脆度",cl(crisp)],["爆浆感",cl(burst)],["碎片感",cl(38+(w.layers||2)*20)],["脆响",cl(sound)]];
 }
-const CATS=[["all","全部"],["crisp","脆皮"],["flow","流心爆籽"],["heal","治愈慢回弹"]];
+const CATS=[["all","全部"],["crisp","薄脆一碰碎"],["flow","流心爆籽"],["heal","厚壳大块崩"]];
 function catsOf(w){
   const c=[];
-  if(w.surface==="wax")c.push("crisp");
+  if((w.layers||2)<=2)c.push("crisp");
   if(w.kind||w.core==="maltose"||w.soft>=75)c.push("flow");
-  if(w.core==="pu"||w.reb<=30||w.surface==="flock")c.push("heal");
+  if((w.layers||2)>=3)c.push("heal");
   return c;
 }
-function catLabel(w){const m={crisp:"脆皮",flow:"流心爆籽",heal:"治愈慢回弹"};
+function catLabel(w){const m={crisp:"薄脆",flow:"流心爆籽",heal:"厚壳"};
   return catsOf(w).map(k=>m[k]).join(" · ")||"自由款";}
 
 /* ---------- 状态 ---------- */
@@ -931,10 +931,10 @@ function registerSqueeze(depth,x,y,rawDepth){
 /* v9 点哪碎哪(同行实测节奏): 点处碎片真崩落+裂纹炸到壳边+流心先渗+脆响, 末点整壳崩 */
 function tapCrush(x,y){
   const w=activeWork();
-  if(w.surface!=="wax"||waxBroken)return false;
+  if(waxBroken)return false; // v16 本质: 一切表面都是脆皮蜡壳, 点碎不是回弹
   if(Math.hypot(x-cx,y-cy)>R*1.18)return false;
   if(!shards.length)genShards();
-  const need=(w.layers||2)+1; // 1层2点/2层3点/3层4点
+  const need=Math.max(1,w.layers||2); // v16 同行节奏: 1层1点整碎/2层2点/3层3点, 零蓄力
   shellStress=Math.min(1,shellStress+1/need);
   crackStage=shellStress;crackOx=x;crackOy=y;
   const taps=Math.round(shellStress*need);
@@ -945,7 +945,7 @@ function tapCrush(x,y){
   if(!last){
     const sorted=shards.filter(sh=>sh.state==="attached")
       .sort((a,b)=>Math.hypot(cx+a.cx*R-x,cy+a.cy*R-y)-Math.hypot(cx+b.cx*R-x,cy+b.cy*R-y));
-    const chipN=6+(w.layers||2)*2;
+    const chipN=10+(w.layers||2)*3; // v16 一点崩一大片
     sorted.slice(0,chipN).forEach(sh=>{
       sh.state="flying";chipped++;
       sh.x=cx+sh.cx*R;sh.y=cy+sh.cy*R;
@@ -976,8 +976,8 @@ function tapCrush(x,y){
   // ④ 脆响+震动+形变四件套同步
   tapCrackSound(crackStage,x);
   dents.push({pid:-Date.now(),x,y,depth:0.55+crackStage*0.4,peak:0.55+crackStage*0.4,age:0,held:false});
-  squashV+=3.6+crackStage*2.6;shake=Math.max(shake,5+crackStage*7);vibrate(Math.round(26+crackStage*40));
-  rings.push({x,y,r:R*0.20,a:0.95});rings.push({x,y,r:R*0.10,a:0.75});burst(x,y,22,false,true);
+  squashV+=2.2+crackStage*1.6;shake=Math.max(shake,7+crackStage*9);vibrate(Math.round(34+crackStage*46));
+  rings.push({x,y,r:R*0.24,a:0.95});rings.push({x,y,r:R*0.12,a:0.75});burst(x,y,34,false,true);
   if(last){breakWax(x,y);}
   else{
     const words=["咔！","咔嚓！","脆响！","裂开了！"];
@@ -1018,13 +1018,13 @@ function stepPhysics(dt){
   const w=activeWork(),core=CORES[w.core];
   const softF=0.55+w.soft/100*0.85;
   const rebMul=0.45+w.reb/100*1.1;                 // 回弹滑杆缩放材料tau
-  const tau=core.tau/rebMul;
+  const tau=Math.min(core.tau/rebMul,0.45); // v16 脆壳不变形回弹: 凹痕速消, 爽点在碎不在涨回
   let target=0,px=cx,py=cy,moveSpeed=0;
   pointers.forEach(pt=>{
     const d=Math.hypot(pt.x-cx,pt.y-cy);
     const near=Math.max(0,Math.min(1,1-(d/R-0.45)/0.85)); // 身体外按压基本不变形
     const hold=1-Math.exp(-(performance.now()-pt.t)/(core.attack>6?180:520)); // 慢材料陷得慢而深
-    const depth=near*(0.30+0.70*hold)*core.sink*softF;
+    const depth=near*(0.30+0.70*hold)*core.sink*softF*0.52; // v16 硬壳只微陷, 点即碎
     pt.depth=depth;
     if(depth>target){target=depth;px=pt.x;py=pt.y;}
     moveSpeed=Math.max(moveSpeed,Math.hypot(pt.vx||0,pt.vy||0));
@@ -1050,7 +1050,7 @@ function stepPhysics(dt){
    axisX+=(tax-axisX)*Math.min(1,dt*7);axisY+=(tay-axisY)*Math.min(1,dt*7);
    const nl=Math.hypot(axisX,axisY)||1;axisX/=nl;axisY/=nl;
    // v4捏碎: 应力累积->裂纹蔓延->阈值崩碎(不等松手)
-   if(w.surface==="wax"&&!waxBroken){
+   if(!waxBroken){
      const th=crackThreshold(w);
      if(ps.length&&pressDepth>th*0.34){
        /*v8长按不累积, 点一下碎一下*/
@@ -1585,7 +1585,7 @@ function drawBody(now){
       ctx.beginPath();ctx.moveTo(st.x,st.y);
       ctx.quadraticCurveTo((st.x+st.tx)/2+Math.sin(st.life*9)*6,(st.y+st.ty)/2,st.tx,st.ty);ctx.stroke();});
     ctx.restore();ctx.globalAlpha=1;}
-  if(w.surface==="wax")drawShell(w,sq); // v4蜡壳碎片拼图: 裂纹蔓延/残壳
+  drawShell(w,sq); // v16 全脆壳 // v4蜡壳碎片拼图: 裂纹蔓延/残壳
   if(!w.kind){drawFace(ctx,w,cx,cy+sq*R*0.34+R*0.02,R,pressDepth); // v15 图鉴食物无脸, 制作台自作保留表情
     drawAcc(ctx,w,cx,cy-R*(1-sq*0.48)+sq*R*0.32,R);}
   // 包膜 v15 软袋: 圆角鼓边轮廓+波浪封口+斜高光+褶皱随按压, 不要方框
@@ -1667,7 +1667,7 @@ function drawBody(now){
       ctx.fillText(w.pack==="bag"?"透明袋 · 隔袋捏":"保鲜膜封层",cx,by+R*0.46);}
     ctx.restore();
   }
-  if(w.surface==="wax")drawPile(w);
+  drawPile(w);
   // v15 流心绘制: 池先画(摊开的 glossy 流体), 滴是拉长泪滴, 籽/泡保持粒子
   [...fillings].sort((a,b)=>(b.pool?1:0)-(a.pool?1:0)).forEach(f=>{
     ctx.globalAlpha=Math.max(0.25,Math.min(1,f.life));
@@ -1853,12 +1853,10 @@ function chipGroup(el,items,get,onPick){
 }
 function feelText(w){
   const core=CORES[w.core];
-  const reb=core.reb*(0.35+w.reb/100*1.15);
-  const rebTxt=reb<0.3?"超慢回弹，捏下去好久才慢慢鼓回来":reb<0.55?"慢回弹，松手缓缓复原":reb<0.85?"中速回弹，Q弹跟手":"快回弹，一松手立刻弹回";
-  const softTxt=w.soft>72?"一捏到底的软糯":w.soft>45?"软硬适中，有捏感":"偏扎实，要用点劲";
-  let s="手感预告："+core.name+" · "+softTxt+" · "+rebTxt+"。";
-  if(w.surface==="wax")s+="脆皮蜡壳（"+w.wax+"·"+(w.layers||2)+"层）点一下碎一下，咔嚓捏碎、碎蜡飞溅落托盘可碾渣，碎了再捏一颗。";
-  if(w.surface==="flock")s+="植绒表面雾面绒感、不粘手，声音更闷。";
+  const softTxt=w.soft>72?"壳下流心软糯":w.soft>45?"内芯软硬适中":"内芯偏扎实，碎片更利落";
+  const need=Math.max(1,w.layers||2);
+  let s="碎感预告："+core.name+" · "+softTxt+"。脆皮蜡壳（"+(w.wax||"7:3")+"·"+(w.layers||2)+"层）"+need+"点整碎，点哪碎哪、碎蜡飞溅落托盘可碾渣，碎了再捏一颗——一次性捏碎，不回弹。";
+  if(w.surface==="flock")s+="哑光壳碎声更闷。";
   if(w.pack==="bag")s+="装手感袋隔袋玩，带沙沙声。";
   return s;
 }
@@ -1875,7 +1873,7 @@ function buildMaker(){
   $("color1").value=draft.c1;$("color2").value=draft.c2;
   chipGroup($("surfaceChips"),Object.entries(SURFACES).map(([k,v])=>[k,v.name,v.desc]),()=>draft.surface,
     k=>{draft.surface=k;waxBroken=false;shards=[];crackStage=0;shellStress=0;});
-  $("waxRow").style.display=draft.surface==="wax"?"":"none";
+  $("waxRow").style.display=""; // v16 蜡配比/层数永远是核心配方
   chipGroup($("waxChips"),Object.entries(WAXRATIOS).map(([k,v])=>[k,v.name,v.desc]),()=>draft.wax,k=>draft.wax=k);
   chipGroup($("layerChips"),Object.entries(WAXLAYERS).map(([k,v])=>[+k,v.name,v.desc]),()=>draft.layers||2,k=>{draft.layers=k;shards=[];});
   chipGroup($("packChips"),Object.entries(PACKS).map(([k,v])=>[k,v.name,v.desc]),()=>draft.pack,k=>draft.pack=k);
@@ -1892,7 +1890,7 @@ function buildMaker(){
     mt.textContent="🔁 二创同款：配方来自「"+draft.remixOf+"」，改名改配方，发布就是你的版本。";}
   else mt.style.display="none";
   if(document.activeElement!==$("nameInput"))$("nameInput").value=draft.name;
-  $("makerRewaxBtn").classList.toggle("hidden",!(draft.surface==="wax"&&waxBroken));
+  $("makerRewaxBtn").classList.toggle("hidden",!waxBroken);
 }
 function updateRecipeCard(){
   $("recipeBars").innerHTML=recipeScores(draft).map(([label,v])=>
@@ -1913,7 +1911,7 @@ $("randomBtn").onclick=()=>{
   waxBroken=false;shards=[];crackStage=0;resetBody();buildMaker();burst(cx,cy,22,true);popSound(draft,0.7);
 };
 function workMeta(w){
-  return CORES[w.core].name+" · "+SURFACES[w.surface].name+(w.surface==="wax"?"("+w.wax+"·"+(w.layers||2)+"层)":"")+" · "+PACKS[w.pack].name;
+  return CORES[w.core].name+" · "+SURFACES[w.surface].name+"("+(w.wax||"7:3")+"·"+(w.layers||2)+"层) · "+PACKS[w.pack].name;
 }
 $("saveBtn").onclick=()=>{
   const name=($("nameInput").value||"").trim().replace(/\s+/g," ");
@@ -2018,7 +2016,7 @@ function openPlay(w,from){
   showScreen("play");$("rateBox").classList.add("collapsed");refreshPlayInfo();buildStars();refreshToolBar();
   ["rewaxBtn2","nextBtn"].forEach(id=>{const b=$(id);if(b)b.classList.remove("pulse");});
   setHint(foodMode?("点哪碎哪——"+({yolk:"点开它，流心爆浆",seeds:"点开它，籽粒噼啪爆开",soda:"点开它，气泡沙沙冒出来",cream:"点开它，奶芯软糯溢出",juice:"点开它，汁水湿润渗出"}[w.kind]||"脆皮崩碎")):
-    w.surface==="wax"?"点哪碎哪——点它，咔嚓捏碎它！":"按住捏扁它，松手看它慢慢弹回来",3200);
+    "点哪碎哪——点它，咔嚓捏碎它！",3200);
 }
 function openFood(i){
   foodMode=true;foodIdx=((i%FOODS.length)+FOODS.length)%FOODS.length;

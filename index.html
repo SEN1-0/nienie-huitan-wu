@@ -725,11 +725,35 @@ function registerSqueeze(depth,x,y,rawDepth){
   if(depth>0.82)shake=Math.max(shake,5);
   // v4: 捏碎只走应力累积路径, 保证裂纹蔓延可见
 }
+
+/* v8 点一下碎一下(同行再捏一颗节奏): 每点一次裂一截, 不用长按 */
+function tapCrush(x,y){
+  const w=activeWork();
+  if(w.surface!=="wax"||waxBroken)return false;
+  if(Math.hypot(x-cx,y-cy)>R*1.18)return false;
+  const need=(w.layers||2)+1; // 1层2点/2层3点/3层4点
+  shellStress=Math.min(1,shellStress+1/need);
+  crackStage=shellStress;crackOx=x;crackOy=y;
+  const taps=Math.round(shellStress*need);
+  for(let i=0;i<7;i++){const a=Math.random()*6.283,len=R*(0.3+crackStage*0.7)*(0.5+Math.random()*0.7);
+    const seg=[];let lx=x,ly=y,aa=a;
+    for(let k=0;k<6;k++){aa+=(Math.random()-0.5)*0.42;lx+=Math.cos(aa)*len/6;ly+=Math.sin(aa)*len/6;seg.push([lx,ly]);}
+    crackLines.push({x,y,seg,life:1});}
+  if(crackLines.length>42)crackLines.splice(0,crackLines.length-42);
+  squashV+=2.6;shake=Math.max(shake,3+crackStage*5);vibrate(18+crackStage*26);
+  rings.push({x,y,r:R*0.18,a:0.8});burst(x,y,10,false,true);
+  if(shellStress>=1){breakWax(x,y);}
+  else{creakSound(crackStage);crackSound();
+    floaters.push({x,y:y-R*0.42,txt:"咔！"+taps+"/"+need+" 再点一下",life:0.95,big:false});
+    if(screen==="play")$("hint").textContent="咔！裂了 "+taps+"/"+need+"，再点一下碎一截";}
+  return true;
+}
 addEventListener("pointerdown",e=>{
   if(screen!=="play"&&screen!=="maker"&&screen!=="home")return;
   if(e.target.closest&&e.target.closest("button,input,textarea,.rateBox,.scroll,.panel"))return;
   if(screen==="maker"&&e.clientY>H*0.36)return; // 制作台只捏预览区
   audio();ensureNoise();
+  tapCrush(e.clientX,e.clientY);
   if(waxBroken&&e.clientY>trayY()-R*0.45)crushPileAt(e.clientX,e.clientY);
   pointers.set(e.pointerId,{_id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,vx:0,vy:0,t:performance.now(),counted:false,peak:0,primary:pointers.size===0});
   
@@ -792,21 +816,21 @@ function stepPhysics(dt){
    if(w.surface==="wax"&&!waxBroken){
      const th=crackThreshold(w);
      if(ps.length&&pressDepth>th*0.34){
-       shellStress=Math.min(1.15,shellStress+dt*Math.min(1,pressDepth/th)*0.98);
+       /*v8长按不累积, 点一下碎一下*/
        crackStage=Math.max(crackStage,Math.min(0.96,shellStress));
        crackOx=ps[0].x;crackOy=ps[0].y;
-       if(crackLines.length<26&&Math.random()<crackStage*0.9){ // 裂纹从指尖放射蔓延
+       if(false){ // 裂纹从指尖放射蔓延
          const a=Math.random()*6.283,len=R*(0.25+crackStage*0.75)*(0.5+Math.random()*0.7);
         const seg=[];let lx=crackOx,ly=crackOy,aa=a;
         for(let k=0;k<6;k++){aa+=(Math.random()-0.5)*0.42;lx+=Math.cos(aa)*len/6;ly+=Math.sin(aa)*len/6;seg.push([lx,ly]);} // v7裂纹走向渐变, 平滑蔓延
          crackLines.push({x:crackOx,y:crackOy,seg,life:1});}
-       if(crackStage>0.18&&performance.now()-lastCreakAt>340-crackStage*190){
+       if(false){
          lastCreakAt=performance.now();creakSound(crackStage);
          if(crackStage>0.55)vibrate(6);}
-       if(shellStress>=1||pressDepth>=th*2.3)breakWax(ps[0].x,ps[0].y);
+       /*v8碎裂只由点按触发*/
      }else{
-       shellStress=Math.max(0,shellStress-dt*0.16); // 松手应力回落, 已蔓延裂纹保留大半
-       crackStage=Math.max(crackStage*0.985,shellStress*0.8);
+       /*v8裂纹保留*/
+       crackStage=shellStress;
        if(crackStage<0.03)crackStage=0;
      }
    }}
@@ -1303,7 +1327,7 @@ function feelText(w){
   const rebTxt=reb<0.3?"超慢回弹，捏下去好久才慢慢鼓回来":reb<0.55?"慢回弹，松手缓缓复原":reb<0.85?"中速回弹，Q弹跟手":"快回弹，一松手立刻弹回";
   const softTxt=w.soft>72?"一捏到底的软糯":w.soft>45?"软硬适中，有捏感":"偏扎实，要用点劲";
   let s="手感预告："+core.name+" · "+softTxt+" · "+rebTxt+"。";
-  if(w.surface==="wax")s+="脆皮蜡壳（"+w.wax+"·"+(w.layers||2)+"层）按住听裂纹蔓延，咔嚓捏碎、碎蜡飞溅落托盘可碾渣，碎了再捏一颗。";
+  if(w.surface==="wax")s+="脆皮蜡壳（"+w.wax+"·"+(w.layers||2)+"层）点一下碎一下，咔嚓捏碎、碎蜡飞溅落托盘可碾渣，碎了再捏一颗。";
   if(w.surface==="flock")s+="植绒表面雾面绒感、不粘手，声音更闷。";
   if(w.pack==="bag")s+="装手感袋隔袋玩，带沙沙声。";
   return s;
@@ -1463,7 +1487,7 @@ function openPlay(w,from){
   $("shuangRange").value=mine?mine.shuang:80;$("shuangOut").textContent=$("shuangRange").value;
   showScreen("play");$("rateBox").classList.add("collapsed");refreshPlayInfo();buildStars();refreshToolBar();
   $("hint").textContent=foodMode?("按住中心用力捏——"+({yolk:"蛋黄流心爆浆",seeds:"籽粒噼啪爆开",soda:"气泡沙沙冒出来",cream:"奶芯软糯溢出",juice:"桃汁湿润渗出"}[w.kind]||"脆皮崩碎")):
-    w.surface==="wax"?"按住用力捏——听裂纹蔓延，咔嚓捏碎它！":"按住捏扁它，松手看它慢慢弹回来";
+    w.surface==="wax"?"点一下碎一下——点它，咔嚓捏碎它！":"按住捏扁它，松手看它慢慢弹回来";
 }
 function openFood(i){
   foodMode=true;foodIdx=((i%FOODS.length)+FOODS.length)%FOODS.length;
@@ -1548,7 +1572,7 @@ $("rateBtn").onclick=()=>{
 function rewax(silent){
   waxBroken=false;crackLines=[];crackStage=0;shellStress=0;shards=[];fillings=[];genShards();resetBody();
   $("makerRewaxBtn").classList.add("hidden");$("homeRewaxBtn").classList.add("hidden");
-  if(screen==="play")$("hint").textContent=foodMode?"重捏一颗——按住中心用力捏碎它！":"新的一颗裹好蜡了——用力捏碎它！";
+  if(screen==="play")$("hint").textContent=foodMode?"重捏一颗——点一下碎一下！":"新的一颗裹好蜡了——点一下碎一下！";
   if(!silent){toast("重捏！新蜡壳裹好了");burst(cx,cy,24,true);vibrate(14);}
   popSound(current||draft,0.5);}
 $("rewaxBtn").onclick=()=>rewax();$("makerRewaxBtn").onclick=()=>rewax();$("homeRewaxBtn").onclick=()=>rewax();

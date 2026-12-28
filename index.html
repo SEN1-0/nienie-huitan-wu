@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>脆皮捏捏屋 · v23 大块不密·袋内塌</title>
+<title>脆皮捏捏屋 · v24 Kim式慢压闷脆</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#1a1026;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -263,7 +263,7 @@ input[type=text]:focus,textarea:focus{border-color:#14532d}
 <!-- 主页 -->
 <section id="homeScr" class="screen">
   <h1>脆皮捏捏屋</h1>
-  <div class="sub">按住压陷 · 咔嚓贯穿 · 滑动剥壳 · 流心涌出</div>
+  <div class="sub">敲一敲 · 按住慢慢压 · 第一声闷脆 · 袋里塌</div>
   <div class="hook">🎧 戴耳机听咔嚓 · 一点崩一片 · 24款图鉴</div>
   <button id="themeBtn"></button>
   <div class="spacer"></div>
@@ -359,7 +359,7 @@ input[type=text]:focus,textarea:focus{border-color:#14532d}
   </div>
 </div>
 <div id="playBar" class="hidden">
-  <div id="hint">按住它——先压陷泛白，再咔嚓贯穿；滑动可剥壳</div>
+  <div id="hint">先敲一敲，再按住慢慢压——第一声最闷脆</div>
   <div class="toolBar" id="toolBar">
     <button class="toolBtn" id="bagBtn">去袋<small>隔袋捏</small></button>
     <button class="toolBtn" id="thickBtn">加厚<small>2层壳</small></button>
@@ -611,6 +611,7 @@ let playFrom="plaza";
 let sortMode="shuang",catMode="all";
 let myStars=0;
 let waxBroken=false,crackLines=[],shards=[],crackStage=0,shellStress=0,crushStreak=0,lastCreakAt=0,crackOx=0,crackOy=0;
+let crackCount=0,pressHoldT=0; /* v24 Kim慢压: 第一声最响, 逐捏衰减, 壳碎不复原 */
 
 /* ===== v19 包裹物理引擎 (Yi: 被包裹住肯定炸不出来, 装引擎学真实物理)
    Matter.js 刚体引擎: 袋壁=静态刚体墙(左右/顶/底/四角斜墙)+内芯静态圆障碍;
@@ -695,7 +696,7 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show")
 /* v9 提示轮换: 阶段提示锁定几秒, 空闲时轮换玩法提示, 不再一句到底 */
 let hintIdx=0,hintLockUntil=0;
 function setHint(txt,lockMs){const h=$("hint");if(h)h.textContent=txt;hintLockUntil=performance.now()+(lockMs==null?2600:lockMs);}
-const HINT_IDLE=["按住它——先压陷泛白，再咔嚓贯穿！","在壳上滑动，整片剥下来试试","壳越厚点数越多，碎片越大块","碎了别走：点托盘碎片碾成蜡渣","去袋声音变闷，装袋沙沙更脆","加厚换壳：1层一碰碎，3层大块崩","调油拉满，光泽和湿润声都拉满","捏碎点亮图鉴，一共24款等你集齐"];
+const HINT_IDLE=["先敲一敲，再按住慢慢压——第一声最闷脆","压得越慢，裂声越长越脆","裂纹从指尖沿壳面慢慢蔓延","壳片贴在芯上翘起，滑动能剥","第一声只有一次，之后逐捏变软","去袋只软捏，隔袋才闷脆","碎了揉揉内芯，流心留在袋里","捏碎点亮图鉴，一共24款等你集齐"];
 const HINT_BROKEN=["碎了！点「重捏」再来一颗","碎了！点「下一个」换一款捏","托盘碎片还能点一点碾成蜡渣","流心留在袋里，揉揉内芯更爽"];
 setInterval(()=>{if(screen!=="play"||performance.now()<hintLockUntil)return;
   const arr=waxBroken?HINT_BROKEN:HINT_IDLE;hintIdx=(hintIdx+1)%arr.length;
@@ -1009,7 +1010,7 @@ function spawnFilling(x,y){ // v17 材质分化涌出时序: 流心黏稠慢涌�
       if(save.sound&&AC)grain(0.13,190+Math.random()*220,0.09,"lowpass",0,panOf(x)); // 湿黏涌出声
     },ms));}
 }
-function knockSound(x){ const _k=tone();if(_k){_k.pan.pan.rampTo(panOf(x),0.01);try{_k.crackBp.frequency.setValueAtTime(2400,Tone.now()+0.02);_k.crack.triggerAttackRelease("64n",Tone.now()+0.02,0.05);}catch(e){}bagCrinkle(0,panOf(x),0.35);return;} // v17 敲壳咚咚: 空腔共鸣, 按下先听见壳是脆的
+function knockSound(x){ const _k=tone();if(_k){_k.pan.pan.rampTo(panOf(x),0.01);try{_k.knock.triggerAttackRelease(150+Math.random()*30,"16n",Tone.now()+0.02,0.16);}catch(e){}bagCrinkle(0,panOf(x),0.22);return;} // v24 敲壳咚: 空腔低鸣, 不是裂响
   if(!save.sound||!audio())return;ensureNoise();const pan=panOf(x),t=AC.currentTime;
   const o=AC.createOscillator(),g=AC.createGain();o.type="sine";
   o.frequency.setValueAtTime(430*TEMPS[tempMode].bright,t);
@@ -1096,19 +1097,16 @@ function pressCrush(x,y){ // v21 隔袋才脆: 去袋只软捏凹陷+湿黏声, 
   craze=[];for(let i=0;i<5;i++){const a=Math.random()*6.283,r1=0.06+Math.random()*0.2,r2=r1+0.16+Math.random()*0.3;
     craze.push([Math.cos(a)*r1,Math.sin(a)*r1,Math.cos(a+0.4)*(r1+r2)/2,Math.sin(a+0.4)*(r1+r2)/2,Math.cos(a+0.15)*r2,Math.sin(a+0.15)*r2]);}
   pressFx={x,y,t0:performance.now(),p:0,snapped:false};
-  knockSound(x);creakSound(0.3);vibrate(6);
-  setTimeout(()=>{if(ep!==crushEpoch||waxBroken)return;
-    if(pressFx)pressFx.snapped=true;
-    tapCrush(x,y); // SNAP: 贯穿裂一帧全长, 板片张口翘起, 碎片按距离先后剥落
-  },TEMPS[tempMode].snapMs);
-  return true;
+  knockSound(x);vibrate(4);pressHoldT=0;
+  if(screen==="play")setHint(crackCount===0?"咚…按住，慢慢压下去":"接着慢慢压，裂纹会蔓延",2200);
+  return true; /* v24 Kim式: 按下只敲壳, 裂由慢压深度驱动(stepPhysics), 点一下绝不爆 */
 }
 function peelAt(x,y,dx,dy){ // v21 剥壳也只在袋内; 去袋滑动只揉捏
   if(activeWork().pack==="bare")return 0;
   if(!shards.length)genShards();
   const sorted=shards.filter(sh=>sh.state==="attached")
     .sort((a,b)=>Math.hypot(cx+a.cx*R-x,cy+a.cy*R-y)-Math.hypot(cx+b.cx*R-x,cy+b.cy*R-y));
-  const n=Math.round(7*TEMPS[tempMode].peel);let hit=0;
+  const n=Math.round(2*TEMPS[tempMode].peel); /* v24 一片片剥 */let hit=0;
   sorted.slice(0,n).forEach((sh,i)=>{
     if(Math.hypot(cx+sh.cx*R-x,cy+sh.cy*R-y)>R*0.85)return;
     sh.state="lifting";sh.delay=i*0.035;sh.liftT=0;hit++;
@@ -1116,7 +1114,7 @@ function peelAt(x,y,dx,dy){ // v21 剥壳也只在袋内; 去袋滑动只揉捏
     sh.vx=Math.max(-0.5,Math.min(0.5,dx*0.006));sh.vy=0.15; sh.stuck=false; /* v19 剥壳只沿袋内滑落 */
     sh.rot=0;sh.vr=(Math.random()-0.5)*0.7;});
   if(hit){crackStage=Math.max(crackStage,0.5);shellStress=Math.max(shellStress,0.5);
-    genPlates(x,y);tapCrackSound(0.6,x);vibrate(10);shake=Math.max(shake,1.2);
+    genPlates(x,y);tapCrackSound(0.35,x);vibrate(6);shake=0;
     spawnLeak(x,y,3);
     floaters.push({x,y:y-R*0.4,txt:"剥壳！",life:0.85,big:false});
     if(screen==="play")setHint("整片掀下来了——再滑剥更多，或按住捏碎",2600);}
@@ -1127,7 +1125,7 @@ function breakWax(x,y){
   if(waxBroken)return;
   waxBroken=true;crackStage=1;shellStress=0;
   save.crushed=(save.crushed||0)+1;crushStreak=(performance.now()-(window._lastCrushAt||0)<20000)?crushStreak+1:1;window._lastCrushAt=performance.now();persist();
-  crackSound(0.8,x);spawnFilling(x,y);spawnLeak(x,y,3);for(let k=0;k<3;k++)strands.push({x:x+(Math.random()-0.5)*R*0.7,y:y+(Math.random()-0.5)*R*0.5,tx:x+(Math.random()-0.5)*R*0.9,ty:y+R*(0.25+Math.random()*0.5),life:1});vibrate([7,40,9]);shake=Math.max(shake,0.7);hitStopUntil=0;pulseAt=performance.now();pulseAmp=0.010;
+  crackSound(0.34,x);spawnFilling(x,y); /* v24 塌下不是爆炸: 声音已逐捏衰减 */spawnLeak(x,y,3);for(let k=0;k<3;k++)strands.push({x:x+(Math.random()-0.5)*R*0.7,y:y+(Math.random()-0.5)*R*0.5,tx:x+(Math.random()-0.5)*R*0.9,ty:y+R*(0.25+Math.random()*0.5),life:1});vibrate([4,30,5]);shake=0;hitStopUntil=0;pulseAt=performance.now();pulseAmp=0.010;
   if(foodMode&&current&&current.foodId&&!save.atlas[current.foodId]){
     save.atlas[current.foodId]=Date.now();persist();refreshToolBar();
     setTimeout(()=>toast("图鉴点亮："+current.name+"（"+Object.keys(save.atlas).length+"/"+FOODS.length+"）"),650);}
@@ -1135,9 +1133,11 @@ function breakWax(x,y){
   burst(x,y,4,true,true); // v21 袋内塌下: 无冲击波
   if(!shards.length)genShards();
   let flown=0;
+  const _att=shards.filter(sh=>sh.state==="attached")
+    .sort((a,b)=>Math.hypot(cx+b.cx*R-x,cy+b.cy*R-y)-Math.hypot(cx+a.cx*R-x,cy+a.cy*R-y));
+  _att.slice(0,Math.ceil(_att.length/2)).forEach(sh=>sh.state="patch"); // v24 远指尖大片贴芯留存
   shards.forEach(sh=>{
     if(sh.state!=="attached")return;
-    if(Math.random()<0.14){sh.state="patch";return;} // v18 多留残壳黏在芯上
     sh.state="lifting";sh.delay=Math.hypot(cx+sh.cx*R-x,cy+sh.cy*R-y)/R*0.20+Math.random()*0.06;sh.liftT=0;flown++; // v17 按距离先后剥落, 不是同帧全飞
     sh.x=cx+sh.cx*R;sh.y=cy+sh.cy*R;
     const dx=sh.x-x,dy=sh.y-y,d=Math.hypot(dx,dy)||1;
@@ -1147,7 +1147,7 @@ function breakWax(x,y){
     sh.rot=0;sh.vr=(Math.random()-0.5)*0.16;
   });
   genPlates(x,y);
-  floaters.push({x:cx,y:cy-R*0.66,txt:"咔…袋里塌下来了"+(crushStreak>1?" ×"+crushStreak+"连碎":""),life:1.25,big:true});
+  floaters.push({x:cx,y:cy-R*0.66,txt:"袋里塌下来了"+(crushStreak>1?" ×"+crushStreak+"连碎":""),life:1.25,big:true});
   $("makerRewaxBtn").classList.remove("hidden");$("homeRewaxBtn").classList.remove("hidden");
   if(screen==="play")setHint(foodMode?"碎了！重捏或下一个 →":"碎了！碎片还能碾渣",3400);
   ["rewaxBtn2","nextBtn"].forEach(id=>{const b=$(id);if(b)b.classList.add("pulse");});
@@ -1206,6 +1206,33 @@ function registerSqueeze(depth,x,y,rawDepth){
   // v4: 捏碎只走应力累积路径, 保证裂纹蔓延可见
 }
 
+/* v24 Kim慢压裂事件: 压力到一档裂一处, 大片贴芯翘起沉袋内, 第一声最闷脆逐捏衰减 */
+function slowCrackEvent(x,y){
+  const w=activeWork();if(waxBroken)return;
+  if(!shards.length)genShards();
+  crackCount++;
+  const decay=[1,0.72,0.55,0.42,0.34,0.28][Math.min(5,crackCount-1)];
+  crackOx=x;crackOy=y;crackStage=shellStress;
+  if(pressFx)pressFx.snapped=true;
+  genPlates(x,y);
+  // 只松动指尖最近1-2大片, 贴芯翘起后沉袋底, 零飞出
+  const sorted=shards.filter(sh=>sh.state==="attached")
+    .sort((a,b)=>Math.hypot(cx+a.cx*R-x,cy+a.cy*R-y)-Math.hypot(cx+b.cx*R-x,cy+b.cy*R-y));
+  sorted.slice(0,1).forEach((sh,i)=>{ /* v24 每档只松一片, 其余贴芯 */
+    sh.state="lifting";sh.delay=0.12+i*0.10;sh.liftT=0;
+    sh.x=cx+sh.cx*R;sh.y=cy+sh.cy*R;sh.vx=(Math.random()-0.5)*0.03;sh.vy=0.02;sh.stuck=false;
+    sh.rot=0;sh.vr=(Math.random()-0.5)*0.10;});
+  if(crackStage>=0.55)spawnLeak(x,y,4);
+  // 闷脆: 第一声完整, 之后变小变碎变软
+  if(toneCrack(0.95*decay,x,crackStage))bagCrinkle(0.02,panOf(x),0.30*decay);
+  else tapCrackSound(crackStage*decay,x);
+  dents.push({pid:-Date.now(),x,y,depth:0.5+crackStage*0.35,peak:0.5+crackStage*0.35,age:0,held:false});
+  vibrate(Math.round(3+9*decay)); // 震动跟声音走, 第一声最明显
+  const words=["咔——第一声","沙…裂纹蔓延","咔…壳片翘起","沙沙…快塌了","揉开它…"];
+  floaters.push({x,y:y-R*0.42,txt:words[Math.min(words.length-1,crackCount-1)],life:1.0,big:crackCount===1});
+  if(shellStress>=0.999){breakWax(x,y);}
+  else if(screen==="play")setHint("裂了 "+Math.round(shellStress*100)+"% · 换个位置接着慢慢压",2400);
+}
 /* v9 点哪碎哪(同行实测节奏): 点处碎片真崩落+裂纹炸到壳边+流心先渗+脆响, 末点整壳崩 */
 function tapCrush(x,y){
   const w=activeWork();
@@ -1319,25 +1346,21 @@ function stepPhysics(dt){
    const nl=Math.hypot(axisX,axisY)||1;axisX/=nl;axisY/=nl;
    // v4捏碎: 应力累积->裂纹蔓延->阈值崩碎(不等松手)
    if(!waxBroken){
-     const th=crackThreshold(w);
-     if(ps.length&&pressDepth>th*0.34){
-       /*v8长按不累积, 点一下碎一下*/
-       crackStage=Math.max(crackStage,Math.min(0.96,shellStress));
-       crackOx=ps[0].x;crackOy=ps[0].y;
-       if(false){ // 裂纹从指尖放射蔓延
-         const a=Math.random()*6.283,len=R*(0.25+crackStage*0.75)*(0.5+Math.random()*0.7);
-        const seg=[];let lx=crackOx,ly=crackOy,aa=a;
-        for(let k=0;k<6;k++){aa+=(Math.random()-0.5)*0.42;lx+=Math.cos(aa)*len/6;ly+=Math.sin(aa)*len/6;seg.push([lx,ly]);} // v7裂纹走向渐变, 平滑蔓延
-         crackLines.push({x:crackOx,y:crackOy,seg,life:1});}
-       if(false){
-         lastCreakAt=performance.now();creakSound(crackStage);
-         if(crackStage>0.55)vibrate(6);}
-       /*v8碎裂只由点按触发*/
-     }else{
-       /*v8裂纹保留*/
-       crackStage=shellStress;
-       if(crackStage<0.03)crackStage=0;
-     }
+     /* v24 Kim慢压: 按住深度x时间累积应力, 慢压裂声长; 快点只敲壳不裂 */
+     const held=ps.length&&w.pack!=="bare"&&Math.hypot(ps[0].x-cx,ps[0].y-cy)<R*1.18;
+     if(held&&pressDepth>0.16){
+       pressHoldT+=dt;
+       const need=1.45+(w.layers||2)*0.5; // v24 慢压: 第一声约1秒, 全裂约3.5秒, 分档出声
+       const before=shellStress;
+       shellStress=Math.min(1,shellStress+dt*Math.min(1,pressDepth*2.3)/need);
+       crackStage=shellStress;crackOx=ps[0].x;crackOy=ps[0].y;
+       if(pressFx){pressFx.x=ps[0].x;pressFx.y=ps[0].y;pressFx.p=Math.min(1,shellStress*1.6);}
+       // 预裂细响: 应力爬升时稀疏 creak, 越近下一档越密
+       if(performance.now()-lastCreakAt>340-shellStress*180&&shellStress>0.04){
+         lastCreakAt=performance.now();creakSound(shellStress);}
+       const tiers=[0.22,0.45,0.68,0.88,1.0];
+       for(const th2 of tiers){if(before<th2&&shellStress>=th2){slowCrackEvent(ps[0].x,ps[0].y);break;}}
+     }else{crackStage=shellStress;if(crackStage<0.03)crackStage=0;}
    }}
   dents.forEach(dent=>{ if(![...pointers.values()].some(pt=>pt._id===dent.pid))dent.held=false; });
   // 松手凹痕恢复: 双指数 先快后长尾 + 蠕变残留(麦芽糖/黏土留痕久)
@@ -2123,7 +2146,7 @@ function drawThumb(canvas,w){
 
 /* ---------- 导航 ---------- */
 function showScreen(name){
-  screen=name;pointers.clear();combo=0;shards=[];crackStage=0;shellStress=0;plates=[];craze=[];pressFx=null;aperture=0;crushEpoch++;
+  screen=name;pointers.clear();combo=0;shards=[];crackStage=0;shellStress=0;crackCount=0;plates=[];craze=[];pressFx=null;aperture=0;crushEpoch++;
   if(name!=="play"){fillings=[];particles=[];floaters=[];} // v14 切页清残留流心/粒子, 制作台预览不串上一颗
   ["homeScr","makerScr","plazaScr","wallScr","atlasScr"].forEach(id=>$(id).classList.add("hidden"));
   $("playInfo").classList.add("hidden");$("playBar").classList.add("hidden");
@@ -2331,7 +2354,7 @@ function buildWall(){
 /* ---------- 捏测试 + 评分点赞 ---------- */
 function openPlay(w,from){
   if(!w.foodId)foodMode=false;
-  current=w;playFrom=from;waxBroken=false;crackLines=[];shards=[];crackStage=0;shellStress=0;plates=[];craze=[];pressFx=null;aperture=0;crushEpoch++;sessionSqueeze=0;fillings=[];floaters=[];particles=[];rings=[];
+  current=w;playFrom=from;waxBroken=false;crackLines=[];shards=[];crackStage=0;shellStress=0;crackCount=0;plates=[];craze=[];pressFx=null;aperture=0;crushEpoch++;sessionSqueeze=0;fillings=[];floaters=[];particles=[];rings=[];
   const mine=save.rated[w.id];
   myStars=mine?mine.stars:0;
   $("shuangRange").value=mine?mine.shuang:80;$("shuangOut").textContent=$("shuangRange").value;
@@ -2422,7 +2445,7 @@ $("rateBtn").onclick=()=>{
   toast(old?"评分已更新":"评分成功，谢谢你测爽度！");
 };
 function rewax(silent){
-  waxBroken=false;crackLines=[];crackStage=0;shellStress=0;shards=[];fillings=[];plates=[];craze=[];pressFx=null;aperture=0;crushEpoch++;genShards();resetBody();
+  waxBroken=false;crackLines=[];crackStage=0;shellStress=0;crackCount=0;shards=[];fillings=[];plates=[];craze=[];pressFx=null;aperture=0;crushEpoch++;genShards();resetBody();
   $("makerRewaxBtn").classList.add("hidden");$("homeRewaxBtn").classList.add("hidden");
   ["rewaxBtn2","nextBtn"].forEach(id=>{const b=$(id);if(b)b.classList.remove("pulse");});
   if(screen==="play")setHint(foodMode?"重捏一颗——点哪碎哪！":"新的一颗裹好蜡了——点哪碎哪！",3000);
